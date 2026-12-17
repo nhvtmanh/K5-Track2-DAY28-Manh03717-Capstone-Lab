@@ -85,7 +85,7 @@ class Verify:
         return subprocess.check_output([
             *self.compose, "exec", "-T", "postgres", "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
             "-U", "postgres", "-d", "capstone", "-c", query,
-        ], text=True).strip()
+        ], text=True, stdin=subprocess.DEVNULL).strip()
 
     def agent(self, path, payload=None, role="analyst", expected=200):
         return request(28101, path, payload, bearer(self.tokens[role]), expected, timeout=200)[0]

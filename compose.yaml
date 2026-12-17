@@ -710,6 +710,12 @@ services:
       NODE_OPTIONS: --max-old-space-size=768
     networks: [obs-net, core-net]
     mem_limit: 1200m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://'+require('os').hostname()+':3030/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     depends_on:
       langfuse-web:
         condition: service_healthy

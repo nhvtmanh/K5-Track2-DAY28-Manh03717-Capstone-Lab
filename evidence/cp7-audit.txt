@@ -1,0 +1,7 @@
+2026-12-17T16:48:24.559039+00:00
+24 container logs; matches: 0
+114 repo files; matches: 0
+build and test logs; matches: 0
+git log --all -p matches: 0
+tracked or unignored private env/key paths: 0
+Checked configured values, JWT, private key headers, Google and sk- key patterns.

@@ -41,6 +41,7 @@ help:
 > @echo "make up-cp5  Start the checkpointed agent and isolated sandbox after CP4"
 > @echo "make up-cp6  Start Prometheus and Grafana after CP5"
 > @echo "make test    Run the ten agent acceptance cases"
+> @echo "make demo    Demonstrate CRM, Gold, approval and Langfuse on lab data"
 > @echo "make test-cp1  Run LiteLLM smoke tests"
 > @echo "make verify  Verify core infrastructure"
 > @echo "make verify-cp3  Check live lakehouse, contract failures and recovery"
@@ -114,6 +115,10 @@ up-cp6: env
 
 test:
 > python3 scripts/verify-cp5.py $(CP5_CASES)
+
+.PHONY: demo
+demo:
+> python3 -u scripts/demo-cp7.py
 
 test-cp1:
 > python3 scripts/verify-litellm-auth.py

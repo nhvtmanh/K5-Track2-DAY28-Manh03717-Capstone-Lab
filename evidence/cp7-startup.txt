@@ -1,0 +1,54 @@
+2026-12-17T16:23:24+00:00
+DRIVER    VOLUME NAME
+===== ENVIRONMENT INITIALIZATION =====
+PASS: Embedding model already available
+ Volume vin-cp7_minio-data Created
+ Volume vin-cp7_qdrant-data Created
+ Volume vin-cp7_postgres-data Created
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+===== ENVIRONMENT INITIALIZATION =====
+===== VALIDATING SEED DATA =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== LOADING POSTGRESQL SOURCE DATA =====
+===== SEED DATA LOAD COMPLETED =====
+ Volume vin-cp7_kafka-data Created
+===== WAITING FOR KAFKA CONNECT =====
+===== REGISTER CDC CONNECTOR =====
+PASS: Connector registered
+===== WAITING FOR CONNECTOR TASK =====
+PASS: Connector and task RUNNING
+===== CDC REGISTRATION COMPLETED =====
+PASS: Source database and CDC ready
+===== ENVIRONMENT INITIALIZATION =====
+PASS: created pipeline-embed key
+ Volume vin-cp7_airflow-logs Created
+PASS: Pipeline and Airflow ready
+===== ENVIRONMENT INITIALIZATION =====
+PASS: created knowledge-embed key
+PASS: created agent-api key
+PASS: created research-agent key
+PASS: CP4 gateway, MCP servers and A2A ready
+===== ENVIRONMENT INITIALIZATION =====
+ Volume vin-cp7_redis-data Created
+ Volume vin-cp7_clickhouse-data Created
+PASS agent can reach LiteLLM MCP and run an isolated sandbox probe
+PASS: CP5 agent and sandbox ready
+===== ENVIRONMENT INITIALIZATION =====
+PASS: scrape credentials prepared outside Git
+ Volume vin-cp7_grafana-data Created
+ Volume vin-cp7_prometheus-data Created
+PASS: Prometheus and Grafana ready
+PASS: CP1 through CP6 infrastructure ready
+real	6m51.037s
+2026-12-17T16:30:15+00:00

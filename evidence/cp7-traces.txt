@@ -1,0 +1,8 @@
+timestamp	id	name	outcome
+2026-12-17 16:45:22.207	a05a924f433b499a99ca4fd226f01e7c	agent-chat	approval_required
+2026-12-17 16:45:24.103	4d6e6e30086441d7a39c35d87ab22106	agent-chat	done
+trace_id	name
+4d6e6e30086441d7a39c35d87ab22106	CHAT
+4d6e6e30086441d7a39c35d87ab22106	create_credit_request
+a05a924f433b499a99ca4fd226f01e7c	CHAT
+a05a924f433b499a99ca4fd226f01e7c	create_credit_request

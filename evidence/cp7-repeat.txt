@@ -1,0 +1,31 @@
+2026-12-17T16:40:15+00:00
+PASS: Embedding model already available
+PASS: Core infrastructure ready
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+SKIP: Source dataset already initialized
+PASS: Connector already exists
+PASS: Connector and task RUNNING
+PASS: Source database and CDC ready
+PASS: existing pipeline-embed key
+PASS: Pipeline and Airflow ready
+PASS: existing knowledge-embed key
+PASS: existing agent-api key
+PASS: existing research-agent key
+PASS: CP4 gateway, MCP servers and A2A ready
+PASS agent can reach LiteLLM MCP and run an isolated sandbox probe
+PASS: CP5 agent and sandbox ready
+PASS: scrape credentials prepared outside Git
+PASS: Prometheus and Grafana ready
+PASS: CP1 through CP6 infrastructure ready
+real	0m38.832s
+2026-12-17T16:40:54+00:00
+22

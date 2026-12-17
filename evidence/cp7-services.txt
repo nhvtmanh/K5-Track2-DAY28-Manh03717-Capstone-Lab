@@ -1,0 +1,48 @@
+2026-12-17T16:32:57+00:00
+6 10431340544 x86_64 Docker Desktop
+model name	: AMD Ryzen 5 5600H with Radeon Graphics
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+vin-cp7-agent-api-1 Up 19 seconds (healthy) 127.0.0.1:28101->8000/tcp
+vin-cp7-airflow-1 Up 5 minutes (healthy) 127.0.0.1:28102->8080/tcp
+vin-cp7-airflow-scheduler-1 Up 5 minutes (healthy) 8080/tcp
+vin-cp7-clickhouse-1 Up 3 minutes (healthy) 8123/tcp, 9000/tcp, 9009/tcp
+vin-cp7-connect-1 Up 6 minutes (healthy) 127.0.0.1:28115->8083/tcp
+vin-cp7-grafana-1 Up 2 minutes (healthy) 127.0.0.1:28105->3000/tcp
+vin-cp7-kafka-1 Up 6 minutes (healthy) 9092/tcp
+vin-cp7-langfuse-web-1 Up 3 minutes (healthy) 127.0.0.1:28109->3000/tcp
+vin-cp7-langfuse-worker-1 Up 13 seconds (healthy) 3030/tcp
+vin-cp7-litellm-1 Up 7 minutes (healthy) 127.0.0.1:28108->4000/tcp
+vin-cp7-mcp-actions-1 Up 4 minutes (healthy) 127.0.0.1:28114->8000/tcp
+vin-cp7-mcp-data-1 Up 4 minutes (healthy) 127.0.0.1:28112->8000/tcp
+vin-cp7-mcp-knowledge-1 Up 4 minutes (healthy) 127.0.0.1:28113->8000/tcp
+vin-cp7-minio-1 Up 9 minutes (healthy) 127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-cp7-pipeline-1 Up 5 minutes (healthy) 127.0.0.1:28116->8000/tcp
+vin-cp7-postgres-1 Up 9 minutes (healthy) 5432/tcp
+vin-cp7-prometheus-1 Up 3 minutes (healthy) 127.0.0.1:28106->9090/tcp
+vin-cp7-qdrant-1 Up 9 minutes (healthy) 127.0.0.1:28107->6333/tcp
+vin-cp7-redis-1 Up 3 minutes (healthy) 6379/tcp
+vin-cp7-research-agent-1 Up 4 minutes (healthy) 127.0.0.1:28111->8000/tcp
+vin-cp7-sandbox-runner-1 Up 3 minutes (healthy)
+vin-cp7-vllm-embedding-1 Up 9 minutes (healthy)
+vin-cp7-agent-api-1 131MiB / 512MiB
+vin-cp7-airflow-1 520.1MiB / 1.758GiB
+vin-cp7-airflow-scheduler-1 439.9MiB / 1.758GiB
+vin-cp7-clickhouse-1 580.7MiB / 1.465GiB
+vin-cp7-connect-1 424.5MiB / 1.27GiB
+vin-cp7-grafana-1 241.4MiB / 512MiB
+vin-cp7-kafka-1 245.1MiB / 1.172GiB
+vin-cp7-langfuse-web-1 899.4MiB / 1.758GiB
+vin-cp7-langfuse-worker-1 376.7MiB / 1.172GiB
+vin-cp7-litellm-1 504.6MiB / 2GiB
+vin-cp7-mcp-actions-1 34.46MiB / 384MiB
+vin-cp7-mcp-data-1 43.03MiB / 384MiB
+vin-cp7-mcp-knowledge-1 41.81MiB / 384MiB
+vin-cp7-minio-1 165.8MiB / 800MiB
+vin-cp7-pipeline-1 225.6MiB / 2GiB
+vin-cp7-postgres-1 116.9MiB / 1GiB
+vin-cp7-prometheus-1 85.25MiB / 512MiB
+vin-cp7-qdrant-1 73.83MiB / 1GiB
+vin-cp7-redis-1 13.3MiB / 256MiB
+vin-cp7-research-agent-1 29.44MiB / 384MiB
+vin-cp7-sandbox-runner-1 26.41MiB / 384MiB
+vin-cp7-vllm-embedding-1 1.759GiB / 5GiB

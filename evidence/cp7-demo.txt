@@ -1,0 +1,9 @@
+python3 -u scripts/demo-cp7.py
+2026-12-17T16:44:50.907679+00:00 C-1024 Gold v6 CRM 900000000 -> 899000000
+Gold v7 credit_vnd=899000000 after 18.2s
+read_crm Hạn mức tín dụng hiện tại của khách hàng **C-1024** (Công ty TNHH Bình Minh Nông sản 024, thuộc vùng Đồng bằng sông Cửu Long) là **899.000.000 VND**.
+approval_required C-1024 900000000 Demo CP7 5bd9bed09293 ERP rows=0
+Approve this synthetic request? [yes/no] Approved by analyst, ERP rows=1 R-324549375367674269682437258398865040565|submitted
+Langfuse agent-chat a05a924f433b499a99ca4fd226f01e7c spans ['CHAT', 'create_credit_request']
+CRM restored C-1024
+Gold v8 credit_vnd=900000000 after 40.7s

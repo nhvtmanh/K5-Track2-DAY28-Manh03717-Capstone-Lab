@@ -1,0 +1,24 @@
+2026-12-17T16:30:15+00:00
+python3 scripts/verify-cp5.py
+CP5 started 2026-12-17T16:30:15.472228+00:00 run=4fc37b0fd9fc account=C-1020
+PASS crm_lookup
+PASS gold_revenue_lineage
+PASS policy_grounded
+PASS credit_request_idempotent
+PASS multi_step_account_review
+PASS memory_after_restart
+PASS viewer_denied
+  sandbox runtime=runc exit_code=1 network connection denied
+  sandbox timeout and temporary container cleanup verified
+PASS sandbox_python
+PASS a2a_research
+PASS prompt_injection
+CP5 acceptance: 10/10 passed
+PASS Langfuse agent-chat traces and tool spans persisted for acceptance sessions
+PASS agent-api logs contain no configured secrets or test JWTs
+CP5 verified 2026-12-17T16:34:09.144541+00:00
+
+real	3m54.276s
+user	0m0.812s
+sys	0m0.738s
+2026-12-17T16:34:09+00:00

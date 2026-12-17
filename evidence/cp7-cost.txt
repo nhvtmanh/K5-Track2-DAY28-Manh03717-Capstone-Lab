@@ -1,0 +1,7 @@
+2026-12-17T16:45:48+00:00
+project | model | calls | tokens | spend_usd
+vin-day28||10|0|0.000000000
+vin-day28|gemini/gemini-3.5-flash-lite|103|172231|0.072057200
+vin-day28|openai/embed|30|1481|0.000000000
+vin-cp7|gemini/gemini-3.5-flash-lite|92|179443|0.073214900
+vin-cp7|openai/embed|12|1211|0.000000000
