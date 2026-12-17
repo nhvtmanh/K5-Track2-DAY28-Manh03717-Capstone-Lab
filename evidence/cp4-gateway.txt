@@ -1,0 +1,27 @@
+python3 scripts/verify-cp4.py
+CP4 live verification started 2026-12-17T14:54:05.521786+00:00
+PASS JWT login; expired JWT, wrong issuer, unknown role and missing credentials rejected
+PASS LiteLLM /mcp tools/list (8): mcp_actions-create_credit_request, mcp_data-describe_dataset, mcp_data-get_lineage, mcp_data-query_gold, mcp_data-read_crm, mcp_data-read_erp, mcp_knowledge-get_document, mcp_knowledge-search_documents
+PASS research virtual key does not grant access to the LiteLLM MCP tools
+PASS LiteLLM virtual key budgets: agent-api=1.0 USD, research-agent=0.5 USD
+PASS viewer read_erp denied by backend, direct MCP and LiteLLM; analyst can read ERP; CRM, Gold and lineage match
+PASS Qdrant role filters for search and direct lookup; DOC-CREDIT-04 visible to analyst only among checked roles
+PASS two concurrent calls, one submitted ERP row, same request ID, changed payload rejected
+PASS public A2A agent card with policy-research skill
+PASS A2A POST 401 without token; stream working -> completed, sources=['DOC-CREDIT-02', 'DOC-CREDIT-01']; invalid input -> failed
+  Trần hạn mức tín dụng tối đa cho phân khúc SME là 400.000.000 VND [DOC-CREDIT-02]. Đối với phân khúc Mid, trần hạn mức tín dụng tối đa là 2.000.000.000 VND [DOC-CREDIT-02]. Đối với phân khúc Enterprise, trần hạn mức tín dụng tối đa là 10.000.000.000 VND [DOC-CREDIT-02]. Tổng hạn mức khi nâng lên sẽ không được vượt quá các mức trần của từng phân khúc này [DOC-CREDIT-01].
+PASS backend A2A tool denies viewer, completes for analyst and leaves ERP row count unchanged
+CP4 verified 2026-12-17T14:54:15.093647+00:00
+
+CP1 regression after the LiteLLM configuration change
+PASS: Missing API key rejected
+PASS: Invalid API key rejected
+PASS: Master key authentication
+PASS: Both required model aliases available
+===== LITELLM AUTHENTICATION PASSED =====
+PASS: Local embedding via LiteLLM
+PASS: 384 finite embedding dimensions
+PASS: Gemini chat completion via LiteLLM
+PASS: Gemini function calling via LiteLLM
+PASS: Correct function name and arguments
+===== LITELLM INFERENCE VERIFICATION PASSED =====

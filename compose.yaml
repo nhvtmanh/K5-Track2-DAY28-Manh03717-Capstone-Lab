@@ -12,6 +12,22 @@ x-airflow-environment: &airflow-environment
   PIPELINE_URL: http://pipeline:8000
   PIPELINE_TOKEN: ${PIPELINE_TOKEN}
 
+x-gateway-base: &gateway-base
+  build: ./services/gateway
+  image: vin-day28/gateway:cp4
+  networks: [core-net]
+  mem_limit: 384m
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+    interval: 5s
+    timeout: 5s
+    retries: 20
+
+x-mcp-environment: &mcp-environment
+  JWT_SECRET: ${JWT_SECRET}
+  MCP_DISCOVERY_TOKEN: ${MCP_DISCOVERY_TOKEN:-}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -202,6 +218,7 @@ services:
 
   litellm:
     image: ghcr.io/berriai/litellm:v1.111.0
+    entrypoint: ["/bin/sh", "/app/start-capstone.sh"]
 
     command:
       - --config
@@ -215,9 +232,11 @@ services:
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is required}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD is required}@postgres:5432/litellm
+      MCP_DISCOVERY_TOKEN: ${MCP_DISCOVERY_TOKEN:-}
 
     volumes:
       - ./infra/litellm/config.yaml:/app/config.yaml:ro
+      - ./infra/litellm/start-capstone.sh:/app/start-capstone.sh:ro
 
     ports:
       - "127.0.0.1:28108:4000"
@@ -480,6 +499,77 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
+
+  mcp-data:
+    <<: *gateway-base
+    command: ["uvicorn", "mcp_data:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      <<: *mcp-environment
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      PIPELINE_URL: http://pipeline:8000
+    ports: ["127.0.0.1:28112:8000"]
+
+  mcp-knowledge:
+    <<: *gateway-base
+    command: ["uvicorn", "mcp_knowledge:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    env_file:
+      - path: ${KNOWLEDGE_ENV_FILE:-.work/knowledge.env}
+        required: false
+    environment:
+      <<: *mcp-environment
+      LITELLM_URL: http://litellm:4000
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+    ports: ["127.0.0.1:28113:8000"]
+
+  mcp-actions:
+    <<: *gateway-base
+    command: ["uvicorn", "mcp_actions:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      <<: *mcp-environment
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    ports: ["127.0.0.1:28114:8000"]
+
+  research-agent:
+    <<: *gateway-base
+    command: ["uvicorn", "research:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    env_file:
+      - path: ${RESEARCH_ENV_FILE:-.work/research.env}
+        required: false
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      A2A_TOKEN: ${A2A_TOKEN}
+      LITELLM_URL: http://litellm:4000
+      KNOWLEDGE_MCP_URL: http://mcp-knowledge:8000/mcp
+    ports: ["127.0.0.1:28111:8000"]
+    depends_on:
+      mcp-knowledge:
+        condition: service_healthy
+
+  agent-api:
+    <<: *gateway-base
+    mem_limit: 512m
+    command: ["uvicorn", "backend:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    env_file:
+      - path: ${AGENT_ENV_FILE:-.work/agent.env}
+        required: false
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      A2A_TOKEN: ${A2A_TOKEN}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      LITELLM_URL: http://litellm:4000
+      A2A_URL: http://research-agent:8000/
+    ports: ["127.0.0.1:28101:8000"]
+    depends_on:
+      mcp-data:
+        condition: service_healthy
+      mcp-actions:
+        condition: service_healthy
+      research-agent:
+        condition: service_healthy
 
 volumes:
   postgres-data:
