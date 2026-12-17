@@ -198,8 +198,11 @@ def events(request: Request, limit: int = Query(20, ge=1, le=200)):
     return {"events": [lake.get(key) for key in keys]}
 
 
-@app.get("/metrics", dependencies=[Depends(authorize)])
-def metrics(request: Request):
+@app.get("/metrics")
+def metrics(request: Request, authorization: str = Header(default="")):
+    token = os.environ.get("METRICS_TOKEN", "")
+    if not token or not compare_digest(authorization.encode(), f"Bearer {token}".encode()):
+        authorize(authorization)
     manifest = request.app.state.lake.get(MANIFEST, {})
     gold_version.set(manifest.get("gold_version", -1))
     published_seconds.set(manifest.get("published_seconds", 0))

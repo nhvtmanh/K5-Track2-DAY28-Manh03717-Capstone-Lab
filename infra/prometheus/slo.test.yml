@@ -1,0 +1,128 @@
+rule_files:
+  - /etc/prometheus/slo.yml
+evaluation_interval: 10s
+
+tests:
+  - name: Idle source still has healthy Bronze heartbeats
+    interval: 10s
+    input_series:
+      - series: 'process_start_time_seconds{job="prometheus"}'
+        values: '0+0x120'
+      - series: 'day28_pipeline_steps_total{job="pipeline",step="bronze",outcome="ok"}'
+        values: '0+1x120'
+      - series: 'day28_pipeline_published_seconds{job="pipeline"}'
+        values: '1+0x120'
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: PipelineStalled
+        exp_alerts: []
+
+  - name: Missing Bronze heartbeats after startup
+    interval: 10s
+    input_series:
+      - series: 'process_start_time_seconds{job="prometheus"}'
+        values: '0+0x120'
+      - series: 'day28_pipeline_steps_total{job="pipeline",step="bronze",outcome="ok"}'
+        values: '1+0x120'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: PipelineStalled
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: PipelineStalled
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations: {summary: Bronze has not reported a successful heartbeat in 15 minutes}
+
+  - name: Few chat samples do not page
+    interval: 10s
+    input_series:
+      - series: 'day28_agent_chats_total{outcome="done"}'
+        values: '0 1 2+0x30'
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0 1 2+0x30'
+      - series: 'day28_agent_chat_seconds_count'
+        values: '0 2 4+0x30'
+      - series: 'day28_agent_chat_seconds_bucket{le="20"}'
+        values: '0+0x32'
+      - series: 'day28_agent_chat_seconds_bucket{le="30"}'
+        values: '0 2 4+0x30'
+      - series: 'day28_agent_chat_seconds_bucket{le="+Inf"}'
+        values: '0 2 4+0x30'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: AgentAvailabilityLow
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: AgentLatencyHigh
+        exp_alerts: []
+
+  - name: Approval requests count as successfully handled chats
+    interval: 10s
+    input_series:
+      - series: 'day28_agent_chats_total{outcome="done"}'
+        values: '0+1x30'
+      - series: 'day28_agent_chats_total{outcome="approval_required"}'
+        values: '0+1x30'
+    promql_expr_test:
+      - eval_time: 4m
+        expr: day28:agent_availability:ratio1h
+        exp_samples:
+          - labels: 'day28:agent_availability:ratio1h'
+            value: 1
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: AgentAvailabilityLow
+        exp_alerts: []
+
+  - name: Availability and latency breach with enough chats
+    interval: 10s
+    input_series:
+      - series: 'day28_agent_chats_total{outcome="done"}'
+        values: '0+1x30'
+      - series: 'day28_agent_chats_total{outcome="error"}'
+        values: '0+1x30'
+      - series: 'day28_agent_chat_seconds_count'
+        values: '0+2x30'
+      - series: 'day28_agent_chat_seconds_bucket{le="20"}'
+        values: '0+0x30'
+      - series: 'day28_agent_chat_seconds_bucket{le="30"}'
+        values: '0+2x30'
+      - series: 'day28_agent_chat_seconds_bucket{le="+Inf"}'
+        values: '0+2x30'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: AgentAvailabilityLow
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: Agent chat availability is below 99%}
+      - eval_time: 4m
+        alertname: AgentLatencyHigh
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: Agent chat p95 latency is above 20 seconds}
+
+  - name: Contract failures and one-minute scrape failure
+    interval: 10s
+    input_series:
+      - series: 'day28_pipeline_steps_total{step="contract",outcome="failed"}'
+        values: '0 0 1+0x20'
+      - series: 'up{job="pipeline",instance="pipeline:8000"}'
+        values: '0+0x11 1+0x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: PipelineErrors
+        exp_alerts:
+          - exp_labels: {severity: warning, step: contract}
+            exp_annotations: {summary: Pipeline step contract failed in the last 10 minutes}
+      - eval_time: 50s
+        alertname: ScrapeDown
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: ScrapeDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: pipeline, instance: "pipeline:8000"}
+            exp_annotations: {summary: Prometheus cannot scrape pipeline}
+      - eval_time: 2m
+        alertname: ScrapeDown
+        exp_alerts: []

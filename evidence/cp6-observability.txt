@@ -1,0 +1,56 @@
+CP6 live verification, UTC 2026-12-17 16:02:43
+Command: make verify-cp6
+
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/slo.yml
+  SUCCESS: 9 rules found
+
+  SUCCESS
+
+python3 scripts/verify-cp6.py
+PASS Prometheus 10/10 targets UP (0.0s)
+  agent-api: http://agent-api:8000/metrics
+  litellm: http://litellm:4000/metrics/
+  mcp-actions: http://mcp-actions:8000/metrics
+  mcp-data: http://mcp-data:8000/metrics
+  mcp-knowledge: http://mcp-knowledge:8000/metrics
+  pipeline: http://pipeline:8000/metrics
+  prometheus: http://127.0.0.1:9090/metrics
+  qdrant: http://qdrant:6333/metrics
+  research-agent: http://research-agent:8000/metrics
+  sandbox-runner: http://sandbox-runner:8000/metrics
+PASS SLO rules loaded: AgentAvailabilityLow, AgentLatencyHigh, PipelineErrors, PipelineStalled, ScrapeDown
+PASS generated live chat, MCP authorization, sandbox, A2A and LiteLLM traffic
+PASS Grafana 16/16 provisioned panels have live finite data (9.5s)
+  Scrape targets: 1 series, first=10 | 1 series, first=0
+  Agent availability · 1h: 1 series, first=1
+  Agent p95 · 5m: 1 series, first=9.875
+  LiteLLM p95 · 5m: 1 series, first=1.73061
+  Published Gold version: 1 series, first=13
+  Gold age since last publish: 1 series, first=956.619
+  CDC delay at publication: 1 series, first=11.543
+  LLM spend since gateway start: 1 series, first=0.001619
+  LLM tokens in and out: 1 series, first=3820 | 1 series, first=191
+  MCP calls by tool: 8 series, first=9
+  Denied tools by role: 3 series, first=3
+  Sandbox runs by outcome: 3 series, first=6
+  A2A tasks by outcome: 3 series, first=5
+  Pipeline runs by step: 5 series, first=4
+  Qdrant document points: 1 series, first=42
+  Firing alerts: 1 series, first=0
+PASS Langfuse agent-chat trace with CHAT and read_crm spans (0.3s)
+PASS Langfuse LiteLLM completion trace with a generation (0.1s)
+  agent-chat trace ID: f8a9cc66dd274438bd4cb070564d84fc
+  litellm-acompletion trace ID: 11da492d5431afdbf7f67245a5198e9a
+PASS inspected traces contain no configured credentials
+ Container vin-day28-pipeline-1 Stopping 
+ Container vin-day28-pipeline-1 Stopped 
+PASS pipeline ScrapeDown becomes pending (9.0s)
+PASS pipeline ScrapeDown fires after its one-minute hold (60.0s)
+ Container vin-day28-pipeline-1 Starting 
+ Container vin-day28-pipeline-1 Started 
+PASS pipeline scrape recovers and ScrapeDown clears (18.0s)
+CP6 verified

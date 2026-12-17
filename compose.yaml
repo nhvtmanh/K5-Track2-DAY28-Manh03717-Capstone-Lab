@@ -176,6 +176,7 @@ services:
 
     environment:
       QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?QDRANT_API_KEY is required}
+      QDRANT__SERVICE__READ_ONLY_API_KEY: ${QDRANT_METRICS_KEY:-${QDRANT_API_KEY}}
 
     ports:
       - "127.0.0.1:28107:6333"
@@ -262,6 +263,10 @@ services:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is required}
       DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD is required}@postgres:5432/litellm
       MCP_DISCOVERY_TOKEN: ${MCP_DISCOVERY_TOKEN:-}
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_OTEL_HOST: http://langfuse-web:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_INIT_PROJECT_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_INIT_PROJECT_SECRET_KEY:-}
 
     volumes:
       - ./infra/litellm/config.yaml:/app/config.yaml:ro
@@ -446,6 +451,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
       INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
       PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       LITELLM_URL: http://litellm:4000
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY}
@@ -708,6 +714,61 @@ services:
       langfuse-web:
         condition: service_healthy
 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/slo.yml:/etc/prometheus/slo.yml:ro
+      - prometheus-data:/prometheus
+    secrets:
+      - lab_metrics_token
+      - litellm_metrics_key
+      - qdrant_metrics_key
+    ports: ["127.0.0.1:28106:9090"]
+    networks: [core-net, obs-net, sandbox-net]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:28105:3000"]
+    networks: [obs-net]
+    mem_limit: 512m
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+secrets:
+  lab_metrics_token:
+    file: ${OBS_CREDENTIAL_DIR:-./.work/observability}/lab_metrics_token
+  litellm_metrics_key:
+    file: ${OBS_CREDENTIAL_DIR:-./.work/observability}/litellm_metrics_key
+  qdrant_metrics_key:
+    file: ${OBS_CREDENTIAL_DIR:-./.work/observability}/qdrant_metrics_key
+
 volumes:
   postgres-data:
   minio-data:
@@ -716,6 +777,8 @@ volumes:
   airflow-logs:
   clickhouse-data:
   redis-data:
+  prometheus-data:
+  grafana-data:
 
 networks:
   core-net:

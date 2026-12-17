@@ -9,11 +9,13 @@ PIPELINE_ENV_FILE ?= $(dir $(CAPSTONE_ENV_FILE)).pipeline.env
 AGENT_ENV_FILE ?= $(dir $(CAPSTONE_ENV_FILE)).agent.env
 KNOWLEDGE_ENV_FILE ?= $(dir $(CAPSTONE_ENV_FILE)).knowledge.env
 RESEARCH_ENV_FILE ?= $(dir $(CAPSTONE_ENV_FILE)).research.env
+OBS_CREDENTIAL_DIR ?= $(dir $(CAPSTONE_ENV_FILE))observability
 
 export CAPSTONE_ENV_FILE
 export LLM_ENV_FILE
 export PIPELINE_ENV_FILE
 export AGENT_ENV_FILE KNOWLEDGE_ENV_FILE RESEARCH_ENV_FILE
+export OBS_CREDENTIAL_DIR
 
 COMPOSE := docker compose --env-file "$(CAPSTONE_ENV_FILE)"
 
@@ -26,22 +28,24 @@ CDC_SERVICES := kafka connect
 SANDBOX_IMAGE := python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 CP5_CASES ?=
 
-.PHONY: help env models up up-cp2 up-cp3 up-cp4 up-cp5 test test-cp1 verify verify-cp3 verify-cp4 stop status
+.PHONY: help env models up up-cp2 up-cp3 up-cp4 up-cp5 up-cp6 test test-cp1 verify verify-cp3 verify-cp4 verify-cp6 stop status
 
 help:
 > @echo "Capstone Lab - Available commands"
 > @echo ""
 > @echo "make models  Download local embedding model"
-> @echo "make up      Start CP1 through CP5"
+> @echo "make up      Start CP1 through CP6"
 > @echo "make up-cp2  Start source database and CDC"
 > @echo "make up-cp3  Start the lakehouse and Airflow after CP1 and CP2"
 > @echo "make up-cp4  Start the MCP gateway, tool API and research agent"
 > @echo "make up-cp5  Start the checkpointed agent and isolated sandbox after CP4"
+> @echo "make up-cp6  Start Prometheus and Grafana after CP5"
 > @echo "make test    Run the ten agent acceptance cases"
 > @echo "make test-cp1  Run LiteLLM smoke tests"
 > @echo "make verify  Verify core infrastructure"
 > @echo "make verify-cp3  Check live lakehouse, contract failures and recovery"
 > @echo "make verify-cp4  Check JWT, tool permissions, idempotency and A2A"
+> @echo "make verify-cp6  Check scrape targets, panels, traces and pipeline alert recovery"
 > @echo "make stop    Stop services without deleting data"
 > @echo "make status  Show service status"
 
@@ -63,7 +67,8 @@ up: env models
 > $(MAKE) up-cp3
 > $(MAKE) up-cp4
 > $(MAKE) up-cp5
-> @echo "PASS: CP1 through CP5 infrastructure ready"
+> $(MAKE) up-cp6
+> @echo "PASS: CP1 through CP6 infrastructure ready"
 
 up-cp2: env
 > $(COMPOSE) config --quiet
@@ -100,6 +105,13 @@ up-cp5: env
 > python3 scripts/verify-cp5.py --ready
 > @echo "PASS: CP5 agent and sandbox ready"
 
+up-cp6: env
+> $(COMPOSE) build pipeline
+> $(COMPOSE) up -d --wait --wait-timeout 180 pipeline litellm qdrant langfuse-web langfuse-worker
+> python3 scripts/prepare-observability.py
+> $(COMPOSE) up -d --wait --wait-timeout 120 prometheus grafana
+> @echo "PASS: Prometheus and Grafana ready"
+
 test:
 > python3 scripts/verify-cp5.py $(CP5_CASES)
 
@@ -116,6 +128,11 @@ verify-cp3:
 
 verify-cp4:
 > python3 scripts/verify-cp4.py
+
+verify-cp6:
+> $(COMPOSE) exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+> $(COMPOSE) run --rm --no-deps --volume "$(CURDIR)/infra/prometheus/slo.test.yml:/etc/prometheus/slo.test.yml:ro" --entrypoint promtool prometheus test rules /etc/prometheus/slo.test.yml
+> python3 scripts/verify-cp6.py
 
 stop:
 > $(COMPOSE) stop
