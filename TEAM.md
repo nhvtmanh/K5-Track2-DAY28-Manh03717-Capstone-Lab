@@ -1,10 +1,11 @@
 # TEAM
 
-| Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
-|---|---|---|---|---|
-| _(điền)_ | | | | |
+| Họ tên                     | MSSV        | GitHub   | Vai chính                                                             | Vai phụ |
+| -------------------------- | ----------- | -------- | --------------------------------------------------------------------- | ------- |
+| Nguyễn Hoàng Văn Tiến Mạnh | 2A202603717 | nhvtmanh | Platform, Data, Gateway/Tools, Agent, Observability, Tích hợp/Báo cáo |         |
 
 Vai gợi ý (nhóm 3 người gộp bớt, nhóm 6 người tách riêng):
+
 - **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.
 - **Data**: Postgres, dữ liệu mẫu, Debezium, Kafka, Airflow, Delta, contract, lineage, Qdrant.
 - **Gateway/Tools**: LiteLLM, JWT/RBAC, 3 MCP server, A2A research agent.

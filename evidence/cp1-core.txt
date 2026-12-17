@@ -1,0 +1,1497 @@
+
+========================================
+CP1.1 - ENVIRONMENT VERIFICATION
+========================================
+2026-12-17T01:57:24+00:00
+
+===== SCRIPT SYNTAX =====
+PASS: Bash syntax
+
+===== SECRET VALIDATION =====
+PASS: A2A_TOKEN configured
+PASS: AGENT_DB_PASSWORD configured
+PASS: AIRFLOW_DB_PASSWORD configured
+PASS: ANALYST_PASSWORD configured
+PASS: APP_DB_PASSWORD configured
+PASS: CDC_PASSWORD configured
+PASS: INGEST_DB_PASSWORD configured
+PASS: JWT_SECRET configured
+PASS: LANGFUSE_DB_PASSWORD configured
+PASS: LITELLM_DB_PASSWORD configured
+PASS: LITELLM_MASTER_KEY configured
+PASS: MINIO_ROOT_PASSWORD configured
+PASS: PG_ADMIN_PASSWORD configured
+PASS: PIPELINE_TOKEN configured
+PASS: QDRANT_API_KEY configured
+PASS: SANDBOX_TOKEN configured
+PASS: VIEWER_PASSWORD configured
+PASS: 17/17 required secrets
+PASS: No duplicate variables
+PASS: Minimum secret length
+PASS: LiteLLM master key format
+PASS: LLM configuration separated
+
+===== IDEMPOTENCY TEST =====
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+PASS: Existing secrets unchanged
+
+===== GIT PROTECTION =====
+PASS: .env ignored
+PASS: .llm.env ignored
+PASS: .openrouter.env ignored
+PASS: models/embed/model.safetensors ignored
+PASS: Secret files not tracked
+
+===== FILE PERMISSIONS =====
+777 .env
+TARGET FSTYPE
+/mnt/d 9p
+EXCEPTION: DrvFs permission limitation
+
+===== CP1.1 VERIFICATION COMPLETED =====
+
+===== CP1.1 SECRET STORAGE HARDENING =====
+2026-12-17T02:01:12+00:00
+TARGET FSTYPE
+/      ext4
+700 /home/nhvtmanh/.config/capstone-lab
+600 /home/nhvtmanh/.config/capstone-lab/.env
+600 /home/nhvtmanh/.config/capstone-lab/.llm.env
+PASS: Secret file permissions
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+PASS: Existing secrets unchanged
+PASS: No infrastructure secret file in repository
+===== SECRET STORAGE HARDENING PASSED =====
+
+========================================
+CP1.2 - POSTGRESQL BASIC VERIFICATION
+========================================
+2026-12-17T02:30:33+00:00
+
+===== CONTAINER STATUS =====
+NAME                   IMAGE                    COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+vin-day28-postgres-1   pgvector/pgvector:pg16   "docker-entrypoint.s…"   postgres   23 minutes ago   Up 23 minutes (healthy)   5432/tcp
+
+===== INITIALIZATION LOG =====
+postgres-1  | 2026-12-17 02:07:00.575 UTC [48] LOG:  database system is ready to accept connections
+postgres-1  | CREATE DATABASE
+postgres-1  | ===== INITIALIZING CAPSTONE DATABASES =====
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE ROLE
+postgres-1  | CREATE DATABASE
+postgres-1  | CREATE DATABASE
+postgres-1  | CREATE DATABASE
+postgres-1  | CREATE DATABASE
+postgres-1  | CREATE EXTENSION
+postgres-1  | CREATE SCHEMA
+postgres-1  | CREATE SCHEMA
+postgres-1  | CREATE SCHEMA
+postgres-1  | ===== CAPSTONE DATABASE INITIALIZATION COMPLETED =====
+postgres-1  | 2026-12-17 02:07:01.469 UTC [1] LOG:  database system is ready to accept connections
+
+===== DATABASE READINESS =====
+127.0.0.1:5432 - accepting connections
+
+===== POSTGRESQL VERSION =====
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+
+===== WAL LEVEL =====
+ wal_level 
+-----------
+ logical
+(1 row)
+
+
+===== INSTALLED EXTENSIONS =====
+                             List of installed extensions
+  Name   | Version |   Schema   |                     Description                      
+---------+---------+------------+------------------------------------------------------
+ plpgsql | 1.0     | pg_catalog | PL/pgSQL procedural language
+ vector  | 1.0.0   | public     | vector data type and ivfflat and hnsw access methods
+(2 rows)
+
+
+===== DATABASE SCHEMAS =====
+       List of schemas
+  Name   |       Owner       
+---------+-------------------
+ crm     | postgres
+ erp     | postgres
+ public  | pg_database_owner
+ serving | postgres
+(4 rows)
+
+
+===== DATABASE ROLES =====
+                              List of roles
+  Role name  |                         Attributes                         
+-------------+------------------------------------------------------------
+ agent_app   | 
+ agent_state | 
+ airflow     | 
+ cdc         | Replication
+ ingest      | 
+ langfuse    | 
+ litellm     | 
+ postgres    | Superuser, Create role, Create DB, Replication, Bypass RLS
+
+
+===== DATABASES AND OWNERS =====
+                                                           List of databases
+   Name    |    Owner    | Encoding | Locale Provider |  Collate   |   Ctype    | ICU Locale | ICU Rules |      Access privileges      
+-----------+-------------+----------+-----------------+------------+------------+------------+-----------+-----------------------------
+ agent     | agent_state | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | agent_state=CTc/agent_state
+ airflow   | airflow     | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | airflow=CTc/airflow
+ capstone  | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | postgres=CTc/postgres      +
+           |             |          |                 |            |            |            |           | cdc=c/postgres             +
+           |             |          |                 |            |            |            |           | ingest=c/postgres          +
+           |             |          |                 |            |            |            |           | agent_app=c/postgres
+ langfuse  | langfuse    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | langfuse=CTc/langfuse
+ litellm   | litellm     | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | litellm=CTc/litellm
+ postgres  | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | 
+ template0 | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/postgres                +
+           |             |          |                 |            |            |            |           | postgres=CTc/postgres
+ template1 | postgres    | UTF8     | libc            | en_US.utf8 | en_US.utf8 |            |           | =c/postgres                +
+           |             |          |                 |            |            |            |           | postgres=CTc/postgres
+(8 rows)
+
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O       PIDS
+17b55be8ccd7   vin-day28-postgres-1   0.06%     51.67MiB / 1GiB     5.05%     1.75kB / 126B   156MB / 121MB   6
+
+===== POSTGRESQL BASIC VERIFICATION COMPLETED =====
+
+========================================
+CP1.2 - POSTGRESQL FINAL VERIFICATION
+========================================
+2026-12-17T02:31:24+00:00
+
+===== DATABASE AND SCHEMA ACL =====
+NOTICE:  PASS: Database CONNECT matrix (35 checks)
+NOTICE:  PASS: Schema USAGE matrix (21 checks)
+NOTICE:  PASS: Schema CREATE restrictions (21 checks)
+DO
+NOTICE:  PASS: Application role attributes (7/7)
+
+===== TCP AUTHENTICATION =====
+cdc|capstone
+PASS: cdc -> capstone
+ingest|capstone
+PASS: ingest -> capstone
+agent_app|capstone
+PASS: agent_app -> capstone
+airflow|airflow
+PASS: airflow -> airflow
+litellm|litellm
+PASS: litellm -> litellm
+langfuse|langfuse
+PASS: langfuse -> langfuse
+agent_state|agent
+PASS: agent_state -> agent
+
+===== NEGATIVE AUTHENTICATION TESTS =====
+FAIL: Invalid password accepted
+
+========================================
+CP1.2 - POSTGRESQL REGRESSION TEST
+========================================
+2026-12-17T02:43:46+00:00
+
+===== CONTAINER STATUS =====
+NAME                   IMAGE                    COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+vin-day28-postgres-1   pgvector/pgvector:pg16   "docker-entrypoint.s…"   postgres   2 minutes ago   Up 2 minutes (healthy)   5432/tcp
+
+===== AUTHENTICATION CONFIGURATION =====
+ line_number | type  |  address  |  auth_method  | error 
+-------------+-------+-----------+---------------+-------
+         117 | local |           | trust         | 
+         119 | host  | 127.0.0.1 | scram-sha-256 | 
+         121 | host  | ::1       | scram-sha-256 | 
+         124 | local |           | trust         | 
+         125 | host  | 127.0.0.1 | scram-sha-256 | 
+         126 | host  | ::1       | scram-sha-256 | 
+         128 | host  | all       | scram-sha-256 | 
+(7 rows)
+
+
+===== DATABASE AND SCHEMA ACL =====
+NOTICE:  PASS: No TCP trust rules or HBA errors
+NOTICE:  PASS: Database CONNECT matrix (35 checks)
+NOTICE:  PASS: Schema USAGE matrix (21 checks)
+NOTICE:  PASS: Schema CREATE restrictions (21 checks)
+DO
+NOTICE:  PASS: Application role attributes (7/7)
+
+===== TCP AUTHENTICATION =====
+cdc|capstone
+PASS: cdc -> capstone
+ingest|capstone
+PASS: ingest -> capstone
+agent_app|capstone
+PASS: agent_app -> capstone
+airflow|airflow
+PASS: airflow -> airflow
+litellm|litellm
+PASS: litellm -> litellm
+langfuse|langfuse
+PASS: langfuse -> langfuse
+agent_state|agent
+PASS: agent_state -> agent
+
+===== NEGATIVE AUTHENTICATION TESTS =====
+PASS: Invalid password rejected
+PASS: Unauthorized database access rejected
+
+===== NETWORK EXPOSURE =====
+PASS: No published PostgreSQL host ports
+
+===== PERSISTENT VOLUME =====
+Volume=vin-day28_postgres-data Driver=local
+PASS: PostgreSQL persistent volume mounted
+
+===== CP1.2 FINAL VERIFICATION PASSED =====
+
+========================================
+CP1.3 - MINIO FINAL VERIFICATION
+========================================
+2026-12-17T02:47:23+00:00
+
+===== IMAGE VERIFICATION =====
+Image=[capstone/minio:RELEASE.2025-10-15T17-29-55Z] ID=sha256:ef6eca992b28bec2c0dc0e676aa4b325c915122e3d2ebb3c566f5bc1da4bbd0e Size=391913912
+
+===== CONTAINER STATUS =====
+NAME                   IMAGE                                         COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+vin-day28-minio-1      capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio      About a minute ago   Up About a minute (healthy)   127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1   pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres   6 minutes ago        Up 6 minutes (healthy)        5432/tcp
+PASS: MinIO container healthy
+
+===== API HEALTH ENDPOINTS =====
+MinIO live: HTTP 200
+MinIO ready: HTTP 200
+
+===== IDEMPOTENT BUCKET INITIALIZATION =====
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-64f522bf469e Creating 
+ Container vin-day28-minio-init-run-64f522bf469e Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Bucket initialization rerun completed
+
+===== AUTHENTICATION AND OBJECT OPERATIONS =====
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+PASS: Authenticated bucket listing
+PASS: Bucket lake exists
+PASS: Bucket artifacts exists
+PASS: Bucket langfuse exists
+
+===== NEGATIVE AUTHENTICATION TEST =====
+PASS: Invalid credentials rejected
+
+===== OBJECT STORAGE SMOKE TEST =====
+ 0 B / ? 37 bytes -> `capstone/artifacts/cp1-smoke-1797475644-186.txt`
+PASS: Object uploaded
+PASS: Object read and content verified
+Removed `capstone/artifacts/cp1-smoke-1797475644-186.txt`.
+PASS: Object deleted
+
+===== NETWORK EXPOSURE =====
+9000/tcp -> 127.0.0.1:28103
+9001/tcp -> 127.0.0.1:28104
+PASS: MinIO ports bound to localhost
+
+===== PERSISTENT VOLUME =====
+Volume=vin-day28_minio-data Driver=local
+PASS: MinIO persistent volume mounted
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1   4.77%     39.92MiB / 1GiB     3.90%     1.63kB / 126B     51.2MB / 2.08MB   6
+96fa385476e5   vin-day28-minio-1      0.05%     96.52MiB / 800MiB   12.06%    10.1kB / 11.2kB   189MB / 102kB     11
+
+===== CP1.3 FINAL VERIFICATION PASSED =====
+
+========================================
+CP1.4 - QDRANT FINAL VERIFICATION
+========================================
+2026-12-17T02:48:46+00:00
+
+===== IMAGE VERIFICATION =====
+Image=[qdrant/qdrant:v1.20.3] ID=sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649 Size=281372399
+
+===== CONTAINER STATUS =====
+NAME                   IMAGE                                         COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+vin-day28-minio-1      capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio      3 minutes ago    Up 3 minutes (healthy)    127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1   pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres   7 minutes ago    Up 7 minutes (healthy)    5432/tcp
+vin-day28-qdrant-1     qdrant/qdrant:v1.20.3                         "./entrypoint.sh"        qdrant     25 seconds ago   Up 24 seconds (healthy)   127.0.0.1:28107->6333/tcp
+PASS: Qdrant container healthy
+
+===== READINESS ENDPOINT =====
+Qdrant readiness: HTTP 200
+PASS: Qdrant readiness endpoint
+
+===== NEGATIVE AUTHENTICATION TESTS =====
+Without API key: HTTP 401
+PASS: Missing API key rejected
+Invalid API key: HTTP 401
+PASS: Invalid API key rejected
+
+===== AUTHENTICATED COLLECTION LISTING =====
+{
+  "result": {
+    "collections": []
+  },
+  "status": "ok",
+  "time": 0.000038042
+}
+PASS: Valid API key accepted
+PASS: Collection listing successful
+
+===== NETWORK EXPOSURE =====
+6333/tcp -> 127.0.0.1:28107
+PASS: Qdrant REST API bound to localhost
+
+===== PERSISTENT VOLUME =====
+Volume=vin-day28_qdrant-data Driver=local
+PASS: Qdrant persistent volume mounted
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1   0.00%     39.47MiB / 1GiB     3.85%     1.93kB / 126B     51.2MB / 2.08MB   6
+96fa385476e5   vin-day28-minio-1      0.00%     99.85MiB / 800MiB   12.48%    10.4kB / 11.3kB   189MB / 254kB     12
+32c968104146   vin-day28-qdrant-1     0.07%     38.12MiB / 1GiB     3.72%     8.76kB / 4.94kB   80.9MB / 8.19kB   28
+
+===== CP1.4 FINAL VERIFICATION PASSED =====
+
+========================================
+CP1.5 - EMBEDDING MODEL PREPARATION
+========================================
+2026-12-17T02:55:13+00:00
+
+===== DOCKER RESOURCES =====
+CPUs=6 MemoryBytes=10431340544 Architecture=x86_64
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       1.2Gi       6.4Gi        68Mi       2.4Gi       8.5Gi
+Swap:          4.0Gi        96Ki       4.0Gi
+
+===== CPU COMPATIBILITY =====
+Architecture:                            x86_64
+CPU(s):                                  6
+Model name:                              AMD Ryzen 5 5600H with Radeon Graphics
+avx: supported
+avx2: supported
+avx512f: not supported
+fma: supported
+
+===== VLLM IMAGE =====
+Image=[vllm/vllm-openai-cpu:v0.35.0] Architecture=amd64 ID=sha256:b7ab9181b53ef5c88629acc750b1a701658b92aa10c4d916cca53d7282308710 Size=7862701312
+
+===== DOWNLOAD ENVIRONMENT =====
+Python 3.14.4
+2.7.0
+
+===== MODEL FILES =====
+model.safetensors
+openvino/openvino_model.bin
+openvino/openvino_model.xml
+openvino/openvino_model_qint8_quantized.bin
+openvino/openvino_model_qint8_quantized.xml
+sentencepiece.bpe.model
+
+===== MODEL DISK USAGE =====
+1017M	models/embed
+
+===== REQUIRED FILE VALIDATION =====
+FAIL: Missing or empty file: config.json
+
+========================================
+CP1.5 - EMBEDDING MODEL PREPARATION RETRY
+========================================
+2026-12-17T02:56:26+00:00
+
+===== MODEL FILES =====
+1_Pooling/config.json
+config.json
+config_sentence_transformers.json
+model.safetensors
+modules.json
+sentence_bert_config.json
+sentencepiece.bpe.model
+special_tokens_map.json
+tokenizer.json
+tokenizer_config.json
+
+===== MODEL DISK USAGE =====
+463M	models/embed
+
+===== REQUIRED FILE VALIDATION =====
+PASS: config.json
+PASS: tokenizer_config.json
+PASS: model.safetensors
+PASS: modules.json
+PASS: 1_Pooling/config.json
+PASS: Tokenizer files available
+
+===== MODEL CONFIGURATION =====
+Model type: bert
+Architectures: ['BertModel']
+Hidden size: 384
+Max position embeddings: 512
+PASS: Model hidden size is 384
+Pooling configuration: {'word_embedding_dimension': 384, 'pooling_mode_cls_token': False, 'pooling_mode_mean_tokens': True, 'pooling_mode_max_tokens': False, 'pooling_mode_mean_sqrt_len_tokens': False}
+PASS: Pooling dimension is 384
+
+===== MODEL WEIGHT FILE =====
+-rwxrwxrwx 1 nhvtmanh nhvtmanh 449M Dec 17 02:54 models/embed/model.safetensors
+
+===== UNUSED MODEL FILE CLEANUP =====
+PASS: Unused OpenVINO files removed
+
+===== GIT IGNORE VERIFICATION =====
+models/embed/model.safetensors
+.venv/bin/python
+PASS: Model files and virtual environment ignored
+
+===== EMBEDDING MODEL PREPARATION PASSED =====
+
+========================================
+CP1.5 - VLLM STARTUP FAILURE AND REMEDIATION
+========================================
+2026-12-17T03:01:42+00:00
+
+===== FAILED CONTAINER STATE =====
+Status=exited ExitCode=1 OOMKilled=false
+
+===== STARTUP VALIDATION ERROR =====
+pydantic_core._pydantic_core.ValidationError: 1 validation error for ModelConfig
+  Value error, User-specified max_model_len (512) is greater than the derived max_model_len (max_position_embeddings=128 or model_max_length=None in model's config.json). To allow overriding this maximum, set the env var VLLM_ALLOW_LONG_MAX_MODEL_LEN=1. VLLM_ALLOW_LONG_MAX_MODEL_LEN must be used with extreme caution. If the model uses relative position encoding (RoPE), positions exceeding derived_max_model_len lead to nan. If the model uses absolute position encoding, positions exceeding derived_max_model_len will cause a CUDA array out-of-bounds error. [type=value_error, input_value=ArgsKwargs((), {'model': ...rer_num_workers': None}), input_type=ArgsKwargs]
+
+===== MODEL SEQUENCE CONFIGURATION =====
+config.json
+  max_position_embeddings: 512
+  hidden_size: 384
+sentence_bert_config.json
+  max_seq_length: 128
+tokenizer_config.json
+  model_max_length: 512
+
+===== UPDATED COMPOSE CONFIGURATION =====
+      - --max-model-len
+      - "128"
+
+===== TECHNICAL DECISION =====
+Original max_model_len: 512
+Updated max_model_len: 128
+Reason: Respect Sentence Transformers sequence length.
+Deviation from lab configuration: 512 to 128 tokens.
+No unsafe maximum length override enabled.
+Embedding dimension remains configured at 384.
+Inference verification pending.
+PASS: Updated Compose configuration valid
+
+========================================
+CP1.5 - EMBEDDING SERVER FINAL VERIFICATION
+========================================
+2026-12-17T03:08:15+00:00
+
+===== CONTAINER STATUS =====
+NAME                         IMAGE                                         COMMAND                  SERVICE          CREATED          STATUS                    PORTS
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio            22 minutes ago   Up 22 minutes (healthy)   127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres         26 minutes ago   Up 26 minutes (healthy)   5432/tcp
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"        qdrant           19 minutes ago   Up 19 minutes (healthy)   127.0.0.1:28107->6333/tcp
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"   vllm-embedding   5 minutes ago    Up 5 minutes (healthy)    
+Status=running Health=healthy OOMKilled=false RestartCount=0
+PASS: Container healthy, no OOM or restart
+
+===== SUCCESSFUL STARTUP LOGS =====
+(APIServer pid=1) INFO 12-17 03:02:54 [model.py:2434] Using max model len 128
+(Worker pid=102) INFO 12-17 03:03:11 [default_loader.py:572] Loading weights took 2.33 seconds
+(Worker pid=102) INFO 12-17 03:03:12 [model_runner.py:461] Model loading took 0.46 GiB memory and 4.066413 seconds
+(Worker pid=102) INFO 12-17 03:03:31 [model_runner.py:16] Warming up done.
+(EngineCore pid=70) INFO 12-17 03:03:35 [core.py:452] init engine (profile, create kv cache, warmup model) took 23.68 s
+(EngineCore pid=70) INFO 12-17 03:03:37 [core.py:526] Resolved pooling config: pooling_type=MEAN(source=sentence_transformers), tok_pooling_type=ALL(source=model_default), use_activation=False(source=sentence_transformers), supported_tasks=('embed', 'token_embed')
+(APIServer pid=1) INFO 12-17 03:03:37 [entry.py:135] Supported tasks: ['embed', 'token_embed']
+(APIServer pid=1) INFO 12-17 03:03:38 [entry.py:139] Starting vLLM server on http://0.0.0.0:8000
+INFO:     Application startup complete.
+
+===== EMBEDDING API VERIFICATION =====
+Health endpoint: HTTP 200
+PASS: Health endpoint
+Available model aliases: ['embed']
+PASS: Model alias embed available
+Single inference: HTTP 200
+Response model: embed
+Embedding dimensions: 384
+Vector norm: 3.953517
+Latency seconds: 0.0353
+First 5 values: [-0.10972711, -0.04422926, -0.46003744, -0.15984632, -0.17199823]
+Usage: {'prompt_tokens': 13, 'total_tokens': 13, 'completion_tokens': 0, 'completion_tokens_details': None}
+PASS: Vietnamese single-input inference
+PASS: 384 finite embedding dimensions
+Batch item 0: dimensions=384, norm=4.456673
+Batch item 1: dimensions=384, norm=5.659294
+Batch item 2: dimensions=384, norm=4.585311
+Batch inference: HTTP 200
+Batch input count: 3
+Batch output count: 3
+Batch latency seconds: 0.0346
+PASS: Multilingual batch inference
+PASS: All batch vectors have 384 finite dimensions
+Related VI-EN similarity: 0.617121
+Unrelated similarity: 0.138362
+Related similarity higher: True
+Semantic similarity: diagnostic only
+===== EMBEDDING API VERIFICATION PASSED =====
+
+===== NETWORK ISOLATION =====
+Network=vin-day28_models Driver=bridge Internal=true
+PASS: Embedding server uses only internal models network
+PASS: No published host ports
+
+===== READ-ONLY MODEL MOUNT =====
+Destination=/models/embed ReadWrite=false
+PASS: Model mount is read-only
+
+===== RESOURCE USAGE AFTER INFERENCE =====
+CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1         0.01%     39.68MiB / 1GiB     3.88%     1.93kB / 126B     51.2MB / 2.08MB   6
+96fa385476e5   vin-day28-minio-1            0.00%     107.9MiB / 800MiB   13.49%    10.4kB / 11.3kB   189MB / 5.66MB    12
+32c968104146   vin-day28-qdrant-1           0.09%     36.61MiB / 1GiB     3.58%     9.15kB / 5.29kB   80.9MB / 8.19kB   28
+f4393338a84b   vin-day28-vllm-embedding-1   1.11%     3.797GiB / 5GiB     75.94%    1.17kB / 126B     574MB / 187MB     105
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       4.7Gi       839Mi        68Mi       4.4Gi       5.0Gi
+Swap:          4.0Gi        96Ki       4.0Gi
+
+===== TECHNICAL DECISIONS =====
+Embedding runtime: vLLM CPU 0.35.0
+Model: paraphrase-multilingual-MiniLM-L12-v2
+Model alias: embed
+Embedding dimensions: 384
+Data type: float32
+Pooling: mean
+Maximum sequence length: 128
+Lab deviation: 512 reduced to 128
+Reason: Respect Sentence Transformers configuration
+CPU AVX2 inference verified
+No AVX-512 requirement observed for tested workload
+No privileged mode required
+
+===== CP1.5 FINAL VERIFICATION PASSED =====
+
+========================================
+CP1.6 - LITELLM STARTUP VERIFICATION
+========================================
+2026-12-17T03:12:26+00:00
+
+===== CONTAINER STATUS =====
+NAME                         IMAGE                                         COMMAND                  SERVICE          CREATED              STATUS                        PORTS
+vin-day28-litellm-1          ghcr.io/berriai/litellm:v1.111.0              "/app/docker-entrypo…"   litellm          About a minute ago   Up About a minute (healthy)   127.0.0.1:28108->4000/tcp
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio            26 minutes ago       Up 26 minutes (healthy)       127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres         31 minutes ago       Up 31 minutes (healthy)       5432/tcp
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"        qdrant           24 minutes ago       Up 24 minutes (healthy)       127.0.0.1:28107->6333/tcp
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"   vllm-embedding   9 minutes ago        Up 9 minutes (healthy)        
+
+===== LITELLM CONTAINER STATE =====
+Status=running Health=healthy OOMKilled=false RestartCount=0
+
+===== STARTUP LOGS =====
+252 migrations found in prisma/migrations
+All migrations have been successfully applied.
+LiteLLM: Proxy initialized with Config, Set models:
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:4000 (Press CTRL+C to quit)
+2026-12-17 03:11:11,872 - litellm_proxy_extras - INFO - Request-log indexes are all in place
+
+===== LIVENESS ENDPOINT =====
+HTTP status: 200
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1         0.07%     60.14MiB / 1GiB     5.87%     635kB / 298kB     57.5MB / 27.3MB   10
+96fa385476e5   vin-day28-minio-1            0.06%     125.3MiB / 800MiB   15.66%    10.6kB / 11.3kB   189MB / 7.27MB    12
+32c968104146   vin-day28-qdrant-1           0.08%     36.19MiB / 1GiB     3.53%     9.36kB / 5.29kB   81.1MB / 8.19kB   28
+f4393338a84b   vin-day28-vllm-embedding-1   7.89%     3.809GiB / 5GiB     76.17%    1.93kB / 1.16kB   584MB / 187MB     105
+9b5ec9860d09   vin-day28-litellm-1          1.98%     1.112GiB / 2GiB     55.61%    692kB / 661kB     495MB / 98.3kB    17
+
+===== AVAILABLE MEMORY =====
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       5.6Gi        98Mi        75Mi       4.2Gi       4.1Gi
+Swap:          4.0Gi       296Ki       4.0Gi
+
+========================================
+CP1.6 - LITELLM AUTHENTICATION
+========================================
+2026-12-17T03:12:44.596787+00:00
+Missing API key: HTTP 401
+PASS: Missing API key rejected
+Invalid API key: HTTP 401
+PASS: Invalid API key rejected
+Valid master key: HTTP 200
+Available model aliases: ['embed', 'llm']
+PASS: Master key authentication
+PASS: Both required model aliases available
+===== LITELLM AUTHENTICATION PASSED =====
+
+========================================
+CP1.6 - VIRTUAL KEY CREATION
+========================================
+2026-12-17T03:14:09.977604+00:00
+HTTP status: 200
+Key alias: cp1-integration
+Allowed models: ['llm', 'embed']
+Max budget: 1.0
+PASS: Virtual key created
+PASS: Allowed models configured
+PASS: Max budget configured
+PASS: Secret saved outside repository
+Secret file permission: 0o600
+===== VIRTUAL KEY CREATION PASSED =====
+
+========================================
+CP1.6 - VIRTUAL KEY VERIFICATION
+========================================
+2026-12-17T03:14:21.964572+00:00
+Model discovery HTTP: 200
+Allowed model aliases: ['embed', 'llm']
+PASS: Virtual key authentication
+PASS: Required model aliases available
+Key info HTTP: 200
+Key alias: cp1-integration
+Allowed models: ['llm', 'embed']
+Max budget: 1.0
+Current spend: 0.0
+PASS: Virtual key budget configuration
+===== VIRTUAL KEY VERIFICATION PASSED =====
+
+========================================
+CP1.6 - LITELLM INFERENCE VERIFICATION
+========================================
+2026-12-17T03:16:26.074835+00:00
+
+===== LOCAL EMBEDDING VIA LITELLM =====
+HTTP status: 200
+Response model: embed
+Embedding dimensions: 384
+Vector norm: 3.770497
+Latency seconds: 0.4346
+Usage: {'completion_tokens': 0, 'prompt_tokens': 11, 'total_tokens': 11, 'completion_tokens_details': None, 'prompt_tokens_details': None}
+Request ID: None
+PASS: Local embedding via LiteLLM
+PASS: 384 finite embedding dimensions
+
+===== GEMINI CHAT VIA LITELLM =====
+FAIL: /v1/chat/completions returned HTTP 400
+Error type: invalid_request_error
+Error code: 400
+
+===== CP1.6 - GEMINI INFERENCE RETRY =====
+Previous result: HTTP 400
+Suspected cause: unsupported temperature parameter
+Remediation: removed temperature from both chat requests
+Local embedding: skipped because previous verification passed
+
+========================================
+CP1.6 - LITELLM INFERENCE VERIFICATION
+========================================
+2026-12-17T03:19:04.554066+00:00
+
+===== GEMINI CHAT VIA LITELLM =====
+HTTP status: 200
+Response model: llm
+Response: PostgreSQL là một hệ quản trị cơ sở dữ liệu quan hệ đối tượng mã nguồn mở mạnh mẽ, nổi tiếng với độ ổn định, khả năng mở rộng cao và tuân thủ chuẩn SQL.
+Finish reason: stop
+Latency seconds: 1.0214
+Usage: {'completion_tokens': 40, 'prompt_tokens': 17, 'total_tokens': 57, 'completion_tokens_details': {'text_tokens': 40}, 'prompt_tokens_details': {'text_tokens': 17}}
+Request ID: p1Qja9__Dcyh9tMP-_eV6A4
+PASS: Gemini chat completion via LiteLLM
+
+===== GEMINI FUNCTION CALLING VIA LITELLM =====
+Tool name: get_customer
+Tool arguments: {'customer_id': 'C001'}
+HTTP status: 200
+Finish reason: tool_calls
+Latency seconds: 0.5513
+Usage: {'completion_tokens': 21, 'prompt_tokens': 72, 'total_tokens': 93, 'completion_tokens_details': {'text_tokens': 21}, 'prompt_tokens_details': {'text_tokens': 72}}
+Request ID: qFQja4_OBqL92roPkc-4uAY
+PASS: Gemini function calling via LiteLLM
+PASS: Correct function name and arguments
+
+===== LITELLM INFERENCE VERIFICATION PASSED =====
+
+========================================
+CP1.6 - LITELLM SPEND LOG VERIFICATION
+========================================
+2026-12-17T03:19:46+00:00
+              request_id              |  call_type  |            model             | prompt_tokens | completion_tokens | total_tokens |         spend          
+--------------------------------------+-------------+------------------------------+---------------+-------------------+--------------+------------------------
+ qFQja4_OBqL92roPkc-4uAY              | acompletion | gemini/gemini-3.5-flash-lite |            72 |                21 |           93 |               7.41e-05
+ p1Qja9__Dcyh9tMP-_eV6A4              | acompletion | gemini/gemini-3.5-flash-lite |            17 |                40 |           57 | 0.00010510000000000001
+ 0fbff1d6-0dd4-4e5f-b3b2-cca98993b1f0 | acompletion | gemini/gemini-3.5-flash-lite |             0 |                 0 |            0 |                      0
+ 937c0d7a-2fd8-4772-bce1-16bd93f9def0 | aembedding  | openai/embed                 |            11 |                 0 |           11 |                      0
+ 7423e4fb-e8ff-45f0-8114-604689cf9196 | /v1/models  |                              |             0 |                 0 |            0 |                      0
+ 90e428fc-7240-45c4-a40e-53bc9db47a39 | /v1/models  |                              |             0 |                 0 |            0 |                      0
+(6 rows)
+
+  call_type  |            model             | request_count | input_tokens | output_tokens | total_tokens |      total_spend       
+-------------+------------------------------+---------------+--------------+---------------+--------------+------------------------
+ acompletion | gemini/gemini-3.5-flash-lite |             3 |           89 |            61 |          150 | 0.00017920000000000002
+ aembedding  | openai/embed                 |             1 |           11 |             0 |           11 |                      0
+ /v1/models  |                              |             2 |            0 |             0 |            0 |                      0
+(3 rows)
+
+
+===== VIRTUAL KEY SPEND TRACKING =====
+2026-12-17T03:20:07.430822+00:00
+HTTP status: 200
+Key alias: cp1-integration
+Allowed models: ['llm', 'embed']
+Max budget: 1.0
+Current spend: 0.0001792
+Remaining budget: 0.9998208
+Budget utilization (%): 0.01792
+PASS: Virtual key spend information available
+PASS: Current spend within configured budget
+
+========================================
+CP1.6 - PROMETHEUS METRICS VERIFICATION
+========================================
+2026-12-17T03:20:17.561108+00:00
+HTTP status: 200
+Content-Type: text/plain; version=0.0.4; charset=utf-8
+LiteLLM metric count: 69
+litellm_accounting_batch_deliveries
+litellm_accounting_batch_seconds_bucket
+litellm_accounting_batch_seconds_count
+litellm_accounting_batch_seconds_created
+litellm_accounting_batch_seconds_sum
+litellm_accounting_delivery_table_bytes
+litellm_accounting_oldest_pending_seconds
+litellm_accounting_parked
+litellm_accounting_pending
+litellm_active_users
+litellm_api_key_max_budget_metric
+litellm_check_batch_cost_jobs_polled
+litellm_check_batch_cost_last_run_timestamp
+litellm_deployment_failure_responses_created
+litellm_deployment_failure_responses_total
+litellm_deployment_latency_per_output_token_bucket
+litellm_deployment_latency_per_output_token_count
+litellm_deployment_latency_per_output_token_created
+litellm_deployment_latency_per_output_token_sum
+litellm_deployment_state
+litellm_deployment_success_responses_created
+litellm_deployment_success_responses_total
+litellm_deployment_total_requests_created
+litellm_deployment_total_requests_total
+litellm_in_flight_requests
+litellm_input_tokens_metric_created
+litellm_input_tokens_metric_total
+litellm_llm_api_failed_requests_metric_created
+litellm_llm_api_failed_requests_metric_total
+litellm_llm_api_latency_metric_bucket
+litellm_llm_api_latency_metric_count
+litellm_llm_api_latency_metric_created
+litellm_llm_api_latency_metric_sum
+litellm_output_tokens_metric_created
+litellm_output_tokens_metric_total
+litellm_overhead_latency_metric_bucket
+litellm_overhead_latency_metric_count
+litellm_overhead_latency_metric_created
+litellm_overhead_latency_metric_sum
+litellm_overhead_with_guardrails_latency_metric_bucket
+litellm_overhead_with_guardrails_latency_metric_count
+litellm_overhead_with_guardrails_latency_metric_created
+litellm_overhead_with_guardrails_latency_metric_sum
+litellm_proxy_failed_requests_metric_created
+litellm_proxy_failed_requests_metric_total
+litellm_proxy_total_requests_metric_created
+litellm_proxy_total_requests_metric_total
+litellm_remaining_api_key_budget_metric
+litellm_remaining_api_key_requests_for_model
+litellm_remaining_api_key_tokens_for_model
+litellm_remaining_requests_metric
+litellm_remaining_tokens_metric
+litellm_request_queue_time_seconds_bucket
+litellm_request_queue_time_seconds_count
+litellm_request_queue_time_seconds_created
+litellm_request_queue_time_seconds_sum
+litellm_request_total_latency_metric_bucket
+litellm_request_total_latency_metric_count
+litellm_request_total_latency_metric_created
+litellm_request_total_latency_metric_sum
+litellm_requests_metric_created
+litellm_requests_metric_total
+litellm_spend_capture_rate
+litellm_spend_metric_created
+litellm_spend_metric_total
+litellm_teams_count
+litellm_total_tokens_metric_created
+litellm_total_tokens_metric_total
+litellm_total_users
+PASS: Prometheus metrics endpoint available
+PASS: LiteLLM metrics exported
+===== PROMETHEUS METRICS VERIFICATION PASSED =====
+
+========================================
+CP1 - CORE INTEGRATION VERIFICATION
+========================================
+2026-12-17T03:21:29+00:00
+
+===== COMPOSE CONFIGURATION =====
+PASS: Compose configuration valid
+
+===== CORE SERVICE HEALTH =====
+postgres: Health=healthy OOMKilled=false Restarts=0
+minio: Health=healthy OOMKilled=false Restarts=0
+qdrant: Health=healthy OOMKilled=false Restarts=0
+vllm-embedding: Health=healthy OOMKilled=false Restarts=0
+litellm: Health=healthy OOMKilled=false Restarts=0
+PASS: All five core services healthy
+
+===== NETWORK TOPOLOGY =====
+postgres: ['vin-day28_core-net']
+minio: ['vin-day28_core-net']
+qdrant: ['vin-day28_core-net']
+vllm-embedding: ['vin-day28_models']
+litellm: ['vin-day28_core-net', 'vin-day28_models']
+PASS: Network topology correct
+PASS: Models network is internal
+
+===== HOST PORT EXPOSURE =====
+PASS: postgres has no published host ports
+PASS: vllm-embedding has no published host ports
+minio:
+9000/tcp -> 127.0.0.1:28103
+9001/tcp -> 127.0.0.1:28104
+qdrant:
+6333/tcp -> 127.0.0.1:28107
+litellm:
+4000/tcp -> 127.0.0.1:28108
+PASS: Published ports restricted to localhost
+
+===== SERVICE ENDPOINTS =====
+PASS: MinIO readiness
+PASS: Qdrant readiness
+PASS: LiteLLM liveness
+
+===== LITELLM AUTHENTICATION =====
+
+========================================
+CP1.6 - LITELLM AUTHENTICATION
+========================================
+2026-12-17T03:21:30.311255+00:00
+Missing API key: HTTP 401
+PASS: Missing API key rejected
+Invalid API key: HTTP 401
+PASS: Invalid API key rejected
+Valid master key: HTTP 200
+Available model aliases: ['embed', 'llm']
+PASS: Master key authentication
+PASS: Both required model aliases available
+===== LITELLM AUTHENTICATION PASSED =====
+
+===== SECRET FILE PERMISSIONS =====
+600 /home/nhvtmanh/.config/capstone-lab/.env
+600 /home/nhvtmanh/.config/capstone-lab/.llm.env
+PASS: Secret file permissions
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1         0.02%     67.55MiB / 1GiB     6.60%     898kB / 426kB     59.4MB / 34.7MB   10
+96fa385476e5   vin-day28-minio-1            0.07%     134.7MiB / 800MiB   16.83%    11.2kB / 11.9kB   190MB / 8.15MB    12
+32c968104146   vin-day28-qdrant-1           0.06%     36.54MiB / 1GiB     3.57%     9.93kB / 5.78kB   81.1MB / 8.19kB   28
+f4393338a84b   vin-day28-vllm-embedding-1   1.27%     3.805GiB / 5GiB     76.10%    3.69kB / 7.48kB   584MB / 187MB     105
+9b5ec9860d09   vin-day28-litellm-1          9.32%     1.189GiB / 2GiB     59.44%    1.27MB / 1.12MB   520MB / 98.3kB    26
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       5.7Gi       252Mi        76Mi       4.0Gi       4.0Gi
+Swap:          4.0Gi       620Ki       4.0Gi
+
+===== CORE INTEGRATION VERIFICATION PASSED =====
+
+========================================
+CP1.8 - MAKEFILE IDEMPOTENCY VERIFICATION
+========================================
+2026-12-17T03:23:19+00:00
+
+===== MAKE MODELS =====
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+
+===== CONTAINERS BEFORE MAKE UP =====
+/vin-day28-postgres-1 ba4fa9917df3eadfbe59deceecd058f537c550e611ddefd8d1d3396f1c7973fb
+/vin-day28-minio-1 96fa385476e545dbc11d0c57581d46928fba7de21bfb29cf4114e77e22c93ca4
+/vin-day28-qdrant-1 32c968104146b5b0781cc15b0add9dd676de9a45cd7fe6b717c3485be91a16e3
+/vin-day28-vllm-embedding-1 f4393338a84b79a82c141a1ee90ca48f3b22829e4619c8c7f70588f90579cc6c
+/vin-day28-litellm-1 9b5ec9860d094a6c5205f072b63176f4d2c51ac8f63ecd97b52332a5fe2ab86b
+vin-day28_postgres-data 2026-12-17T02:06:59Z /var/lib/docker/volumes/vin-day28_postgres-data/_data
+vin-day28_minio-data 2026-12-17T02:45:37Z /var/lib/docker/volumes/vin-day28_minio-data/_data
+vin-day28_qdrant-data 2026-12-17T02:48:21Z /var/lib/docker/volumes/vin-day28_qdrant-data/_data
+
+===== MAKE UP - FIRST RUN =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-litellm-1 Running 
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-qdrant-1 Running 
+ Container vin-day28-vllm-embedding-1 Running 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm minio-init
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-1199e8c40e7a Creating 
+ Container vin-day28-minio-init-run-1199e8c40e7a Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+
+===== MAKE UP - SECOND RUN =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-qdrant-1 Running 
+ Container vin-day28-vllm-embedding-1 Running 
+ Container vin-day28-litellm-1 Running 
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm minio-init
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-71368ccf6f98 Creating 
+ Container vin-day28-minio-init-run-71368ccf6f98 Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+
+===== CONTAINERS AFTER MAKE UP =====
+/vin-day28-postgres-1 ba4fa9917df3eadfbe59deceecd058f537c550e611ddefd8d1d3396f1c7973fb
+/vin-day28-minio-1 96fa385476e545dbc11d0c57581d46928fba7de21bfb29cf4114e77e22c93ca4
+/vin-day28-qdrant-1 32c968104146b5b0781cc15b0add9dd676de9a45cd7fe6b717c3485be91a16e3
+/vin-day28-vllm-embedding-1 f4393338a84b79a82c141a1ee90ca48f3b22829e4619c8c7f70588f90579cc6c
+/vin-day28-litellm-1 9b5ec9860d094a6c5205f072b63176f4d2c51ac8f63ecd97b52332a5fe2ab86b
+vin-day28_postgres-data 2026-12-17T02:06:59Z /var/lib/docker/volumes/vin-day28_postgres-data/_data
+vin-day28_minio-data 2026-12-17T02:45:37Z /var/lib/docker/volumes/vin-day28_minio-data/_data
+vin-day28_qdrant-data 2026-12-17T02:48:21Z /var/lib/docker/volumes/vin-day28_qdrant-data/_data
+PASS: Existing core containers retained
+PASS: Persistent volumes retained
+
+===== MAKE STATUS =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" ps -a
+NAME                         IMAGE                                         COMMAND                  SERVICE          CREATED          STATUS                    PORTS
+vin-day28-litellm-1          ghcr.io/berriai/litellm:v1.111.0              "/app/docker-entrypo…"   litellm          12 minutes ago   Up 12 minutes (healthy)   127.0.0.1:28108->4000/tcp
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio            37 minutes ago   Up 37 minutes (healthy)   127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres         42 minutes ago   Up 42 minutes (healthy)   5432/tcp
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"        qdrant           35 minutes ago   Up 35 minutes (healthy)   127.0.0.1:28107->6333/tcp
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"   vllm-embedding   20 minutes ago   Up 20 minutes (healthy)   
+
+===== MAKE VERIFY =====
+bash scripts/verify-core.sh
+
+========================================
+CP1 - CORE INTEGRATION VERIFICATION
+========================================
+2026-12-17T03:23:23+00:00
+
+===== COMPOSE CONFIGURATION =====
+PASS: Compose configuration valid
+
+===== CORE SERVICE HEALTH =====
+postgres: Health=healthy OOMKilled=false Restarts=0
+minio: Health=healthy OOMKilled=false Restarts=0
+qdrant: Health=healthy OOMKilled=false Restarts=0
+vllm-embedding: Health=healthy OOMKilled=false Restarts=0
+litellm: Health=healthy OOMKilled=false Restarts=0
+PASS: All five core services healthy
+
+===== NETWORK TOPOLOGY =====
+postgres: ['vin-day28_core-net']
+minio: ['vin-day28_core-net']
+qdrant: ['vin-day28_core-net']
+vllm-embedding: ['vin-day28_models']
+litellm: ['vin-day28_core-net', 'vin-day28_models']
+PASS: Network topology correct
+PASS: Models network is internal
+
+===== HOST PORT EXPOSURE =====
+PASS: postgres has no published host ports
+PASS: vllm-embedding has no published host ports
+minio:
+9000/tcp -> 127.0.0.1:28103
+9001/tcp -> 127.0.0.1:28104
+qdrant:
+6333/tcp -> 127.0.0.1:28107
+litellm:
+4000/tcp -> 127.0.0.1:28108
+PASS: Published ports restricted to localhost
+
+===== SERVICE ENDPOINTS =====
+PASS: MinIO readiness
+PASS: Qdrant readiness
+PASS: LiteLLM liveness
+
+===== LITELLM AUTHENTICATION =====
+
+========================================
+CP1.6 - LITELLM AUTHENTICATION
+========================================
+2026-12-17T03:23:24.644136+00:00
+Missing API key: HTTP 401
+PASS: Missing API key rejected
+Invalid API key: HTTP 401
+PASS: Invalid API key rejected
+Valid master key: HTTP 200
+Available model aliases: ['embed', 'llm']
+PASS: Master key authentication
+PASS: Both required model aliases available
+===== LITELLM AUTHENTICATION PASSED =====
+
+===== SECRET FILE PERMISSIONS =====
+600 /home/nhvtmanh/.config/capstone-lab/.env
+600 /home/nhvtmanh/.config/capstone-lab/.llm.env
+PASS: Secret file permissions
+
+===== RESOURCE USAGE =====
+CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ba4fa9917df3   vin-day28-postgres-1         0.00%     67.71MiB / 1GiB     6.61%     942kB / 453kB     59.4MB / 36.1MB   10
+96fa385476e5   vin-day28-minio-1            0.06%     134.7MiB / 800MiB   16.83%    18.8kB / 22.1kB   190MB / 8.34MB    12
+32c968104146   vin-day28-qdrant-1           0.06%     36.44MiB / 1GiB     3.56%     10.7kB / 6.35kB   81.1MB / 8.19kB   28
+f4393338a84b   vin-day28-vllm-embedding-1   1.19%     3.804GiB / 5GiB     76.07%    3.69kB / 7.48kB   584MB / 187MB     105
+9b5ec9860d09   vin-day28-litellm-1          0.18%     1.189GiB / 2GiB     59.45%    1.29MB / 1.17MB   520MB / 98.3kB    26
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       5.7Gi       197Mi        76Mi       4.0Gi       4.0Gi
+Swap:          4.0Gi       620Ki       4.0Gi
+
+===== CORE INTEGRATION VERIFICATION PASSED =====
+
+===== MAKEFILE IDEMPOTENCY PASSED =====
+
+========================================
+CP1 - FINAL ACCEPTANCE
+========================================
+2026-12-17T03:24:37+00:00
+
+===== PERSISTENT STATE BEFORE STOP =====
+vin-day28_postgres-data 2026-12-17T02:06:59Z
+vin-day28_minio-data 2026-12-17T02:45:37Z
+vin-day28_qdrant-data 2026-12-17T02:48:21Z
+Spend log count: 10
+
+===== MAKE STOP =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" stop
+ Container vin-day28-litellm-1 Stopping 
+ Container vin-day28-minio-1 Stopping 
+ Container vin-day28-qdrant-1 Stopping 
+ Container vin-day28-qdrant-1 Stopped 
+ Container vin-day28-minio-1 Stopped 
+ Container vin-day28-litellm-1 Stopped 
+ Container vin-day28-postgres-1 Stopping 
+ Container vin-day28-vllm-embedding-1 Stopping 
+ Container vin-day28-postgres-1 Stopped 
+ Container vin-day28-vllm-embedding-1 Stopped 
+PASS: Services stopped; persistent data retained
+postgres: Running=false
+minio: Running=false
+qdrant: Running=false
+vllm-embedding: Running=false
+litellm: Running=false
+PASS: All core services stopped
+PASS: Persistent volumes retained after stop
+
+===== MAKE UP AFTER STOP =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-postgres-1 Starting 
+ Container vin-day28-minio-1 Starting 
+ Container vin-day28-qdrant-1 Starting 
+ Container vin-day28-vllm-embedding-1 Starting 
+ Container vin-day28-postgres-1 Started 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Started 
+ Container vin-day28-qdrant-1 Started 
+ Container vin-day28-vllm-embedding-1 Started 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-litellm-1 Starting 
+ Container vin-day28-litellm-1 Started 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+Verification exit code: 2
+Evidence write exit code: 130
+
+========================================
+CP1 - FINAL ACCEPTANCE RESUMED
+========================================
+2026-12-17T03:26:44+00:00
+Previous lifecycle test interrupted by SIGINT.
+All five services were successfully stopped.
+Resuming startup and persistence verification.
+
+===== COMPLETE MAKE UP =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-vllm-embedding-1 Running 
+ Container vin-day28-litellm-1 Running 
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-qdrant-1 Running 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm minio-init
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-df413a2336d6 Creating 
+ Container vin-day28-minio-init-run-df413a2336d6 Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+
+===== PERSISTENT VOLUMES =====
+vin-day28_postgres-data 2026-12-17T02:06:59Z
+vin-day28_minio-data 2026-12-17T02:45:37Z
+vin-day28_qdrant-data 2026-12-17T02:48:21Z
+
+===== SPEND LOG PERSISTENCE =====
+ current_spend_log_count 
+-------------------------
+                      10
+(1 row)
+
+              request_id              |            model             | total_tokens |         spend          
+--------------------------------------+------------------------------+--------------+------------------------
+ 937c0d7a-2fd8-4772-bce1-16bd93f9def0 | openai/embed                 |           11 |                      0
+ p1Qja9__Dcyh9tMP-_eV6A4              | gemini/gemini-3.5-flash-lite |           57 | 0.00010510000000000001
+ qFQja4_OBqL92roPkc-4uAY              | gemini/gemini-3.5-flash-lite |           93 |               7.41e-05
+(3 rows)
+
+DO
+PASS: Previous spend logs survived restart
+
+===== MINIO BUCKET VERIFICATION =====
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+PASS: Bucket lake exists
+PASS: Bucket artifacts exists
+PASS: Bucket langfuse exists
+
+===== MAKE TEST =====
+python3 scripts/verify-litellm-auth.py
+
+========================================
+CP1.6 - LITELLM AUTHENTICATION
+========================================
+2026-12-17T03:26:47.345939+00:00
+Missing API key: HTTP 401
+PASS: Missing API key rejected
+Invalid API key: HTTP 401
+PASS: Invalid API key rejected
+Valid master key: HTTP 200
+Available model aliases: ['embed', 'llm']
+PASS: Master key authentication
+PASS: Both required model aliases available
+===== LITELLM AUTHENTICATION PASSED =====
+python3 scripts/verify-litellm-inference.py
+
+========================================
+CP1.6 - LITELLM INFERENCE VERIFICATION
+========================================
+2026-12-17T03:26:47.612765+00:00
+
+===== LOCAL EMBEDDING VIA LITELLM =====
+HTTP status: 200
+Response model: embed
+Embedding dimensions: 384
+Vector norm: 3.770497
+Latency seconds: 0.3958
+Usage: {'completion_tokens': 0, 'prompt_tokens': 11, 'total_tokens': 11, 'completion_tokens_details': None, 'prompt_tokens_details': None}
+Request ID: None
+PASS: Local embedding via LiteLLM
+PASS: 384 finite embedding dimensions
+
+===== GEMINI CHAT VIA LITELLM =====
+HTTP status: 200
+Response model: llm
+Response: PostgreSQL là một hệ quản trị cơ sở dữ liệu quan hệ đối tượng mã nguồn mở, mạnh mẽ và có khả năng mở rộng cao.
+Finish reason: stop
+Latency seconds: 1.0095
+Usage: {'completion_tokens': 29, 'prompt_tokens': 17, 'total_tokens': 46, 'completion_tokens_details': {'text_tokens': 29}, 'prompt_tokens_details': {'text_tokens': 17}}
+Request ID: dlYja9GWMenU9tMPmbbXgAc
+PASS: Gemini chat completion via LiteLLM
+
+===== GEMINI FUNCTION CALLING VIA LITELLM =====
+Tool name: get_customer
+Tool arguments: {'customer_id': 'C001'}
+HTTP status: 200
+Finish reason: tool_calls
+Latency seconds: 2.1807
+Usage: {'completion_tokens': 21, 'prompt_tokens': 72, 'total_tokens': 93, 'completion_tokens_details': {'text_tokens': 21}, 'prompt_tokens_details': {'text_tokens': 72}}
+Request ID: d1Yja8iZIdel0-kPitPkyAU
+PASS: Gemini function calling via LiteLLM
+PASS: Correct function name and arguments
+
+===== LITELLM INFERENCE VERIFICATION PASSED =====
+
+===== MAKE STATUS =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" ps -a
+NAME                         IMAGE                                         COMMAND                  SERVICE          CREATED          STATUS                        PORTS
+vin-day28-litellm-1          ghcr.io/berriai/litellm:v1.111.0              "/app/docker-entrypo…"   litellm          16 minutes ago   Up About a minute (healthy)   127.0.0.1:28108->4000/tcp
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"   minio            41 minutes ago   Up 2 minutes (healthy)        127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"   postgres         45 minutes ago   Up 2 minutes (healthy)        5432/tcp
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"        qdrant           38 minutes ago   Up 2 minutes (healthy)        127.0.0.1:28107->6333/tcp
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"   vllm-embedding   24 minutes ago   Up 2 minutes (healthy)        
+
+===== CP1 FINAL ACCEPTANCE PASSED =====
+Verification exit code: 0
+Evidence write exit code: 0

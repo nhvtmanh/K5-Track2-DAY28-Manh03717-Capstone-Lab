@@ -1,0 +1,251 @@
+name: vin-day28
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+
+    environment:
+      POSTGRES_DB: capstone
+      POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?PG_ADMIN_PASSWORD is required}
+
+      CDC_PASSWORD: ${CDC_PASSWORD:?CDC_PASSWORD is required}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?INGEST_DB_PASSWORD is required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?AIRFLOW_DB_PASSWORD is required}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD is required}
+      LANGFUSE_DB_PASSWORD: ${LANGFUSE_DB_PASSWORD:?LANGFUSE_DB_PASSWORD is required}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?AGENT_DB_PASSWORD is required}
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+
+    networks:
+      - core-net
+
+    mem_limit: 1g
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U postgres -d capstone
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+
+  minio:
+    image: capstone/minio:RELEASE.2025-10-15T17-29-55Z
+
+    build:
+      context: ./infra/minio
+      dockerfile: Dockerfile
+
+    command:
+      - server
+      - /data
+      - --console-address
+      - ":9001"
+
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+
+    ports:
+      - "127.0.0.1:28103:9000"
+      - "127.0.0.1:28104:9001"
+
+    volumes:
+      - minio-data:/data
+
+    networks:
+      - core-net
+
+    mem_limit: 800m
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MC_HOST_health="http://$${MINIO_ROOT_USER}:$${MINIO_ROOT_PASSWORD}@127.0.0.1:9000" mc ready health'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  minio-init:
+    image: capstone/minio:RELEASE.2025-10-15T17-29-55Z
+
+    depends_on:
+      minio:
+        condition: service_healthy
+
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+
+    command:
+      - |
+        export MC_HOST_capstone="http://$${MINIO_ROOT_USER}:$${MINIO_ROOT_PASSWORD}@minio:9000"
+
+        mc mb --ignore-existing capstone/lake
+        mc mb --ignore-existing capstone/artifacts
+        mc mb --ignore-existing capstone/langfuse
+
+        mc ls capstone
+
+        echo "===== MINIO BUCKET INITIALIZATION COMPLETED ====="
+
+    networks:
+      - core-net
+
+    restart: "no"
+
+    mem_limit: 128m
+
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?QDRANT_API_KEY is required}
+
+    ports:
+      - "127.0.0.1:28107:6333"
+
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+    networks:
+      - core-net
+
+    mem_limit: 1g
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -ec 'exec 3<>/dev/tcp/127.0.0.1/6333;
+          printf "GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3;
+          read -r status <&3;
+          [[ "$$status" == *" 200 "* ]]'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+
+  vllm-embedding:
+    image: vllm/vllm-openai-cpu:v0.35.0
+
+    command:
+      - /models/embed
+      - --runner
+      - pooling
+      - --served-model-name
+      - embed
+      - --max-model-len
+      - "128"
+      - --dtype
+      - float32
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      VLLM_CPU_OMP_THREADS_BIND: "auto"
+
+    volumes:
+      - ./models/embed:/models/embed:ro
+
+    networks:
+      - models
+
+    mem_limit: 5g
+
+    shm_size: 512m
+
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.111.0
+
+    command:
+      - --config
+      - /app/config.yaml
+      - --port
+      - "4000"
+
+    env_file:
+      - ${LLM_ENV_FILE:?LLM_ENV_FILE is required}
+
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is required}
+      DATABASE_URL: postgresql://litellm:${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD is required}@postgres:5432/litellm
+
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+
+    ports:
+      - "127.0.0.1:28108:4000"
+
+    networks:
+      - core-net
+      - models
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vllm-embedding:
+        condition: service_healthy
+
+    mem_limit: 2g
+
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=5)"
+      interval: 10s
+      timeout: 8s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  postgres-data:
+  minio-data:
+  qdrant-data:
+
+networks:
+  core-net:
+    driver: bridge
+
+  models:
+    driver: bridge
+    internal: true
