@@ -1,0 +1,17 @@
+{
+  "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+  "tasks.max": "1",
+  "database.hostname": "postgres",
+  "database.port": "5432",
+  "database.user": "cdc",
+  "database.password": "${env:CDC_PASSWORD}",
+  "database.dbname": "capstone",
+  "plugin.name": "pgoutput",
+  "slot.name": "day28_slot",
+  "publication.name": "day28_publication",
+  "publication.autocreate.mode": "disabled",
+  "topic.prefix": "vin",
+  "table.include.list": "crm\\.accounts,erp\\.orders,erp\\.credit_requests",
+  "snapshot.mode": "initial",
+  "tombstones.on.delete": "true"
+}

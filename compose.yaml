@@ -42,7 +42,6 @@ services:
       retries: 20
       start_period: 10s
 
-
   minio:
     image: capstone/minio:RELEASE.2025-10-15T17-29-55Z
 
@@ -115,7 +114,6 @@ services:
 
     mem_limit: 128m
 
-
   qdrant:
     image: qdrant/qdrant:v1.20.3
 
@@ -145,7 +143,6 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
-
 
   vllm-embedding:
     image: vllm/vllm-openai-cpu:v0.35.0
@@ -190,7 +187,6 @@ services:
       timeout: 10s
       retries: 20
       start_period: 60s
-
 
   litellm:
     image: ghcr.io/berriai/litellm:v1.111.0
@@ -237,10 +233,153 @@ services:
       retries: 20
       start_period: 60s
 
+  kafka-init:
+    image: apache/kafka:3.9.1
+
+    user: "0:0"
+
+    entrypoint:
+      - /bin/sh
+      - -ec
+
+    command:
+      - |
+        echo "===== KAFKA STORAGE INITIALIZATION ====="
+        chown -R 1000:1000 /data
+        chmod 750 /data
+        ls -ldn /data
+        echo "PASS: Kafka storage permissions initialized"
+
+    volumes:
+      - kafka-data:/data
+
+    network_mode: none
+
+    mem_limit: 128m
+
+    restart: "no"
+
+  kafka:
+    image: apache/kafka:3.9.1
+
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT"
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+
+      KAFKA_NUM_PARTITIONS: "1"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+
+    networks:
+      - core-net
+
+    mem_limit: 1200m
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+
+  connect:
+    image: quay.io/debezium/connect:3.2.0.Final
+
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+
+      GROUP_ID: vin-day28-connect
+
+      CONFIG_STORAGE_TOPIC: connect-configs
+      OFFSET_STORAGE_TOPIC: connect-offsets
+      STATUS_STORAGE_TOPIC: connect-status
+
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
+
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      CONNECT_CONFIG_PROVIDERS_ENV_PARAM_ALLOWLIST_PATTERN: "^CDC_PASSWORD$"
+
+      CDC_PASSWORD: ${CDC_PASSWORD:?CDC_PASSWORD is required}
+
+      HEAP_OPTS: "-Xms256m -Xmx768m"
+
+    ports:
+      - "127.0.0.1:28115:8083"
+
+    networks:
+      - core-net
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+    mem_limit: 1300m
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:8083/connectors >/dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+
+  register-cdc:
+    image: quay.io/debezium/connect:3.2.0.Final
+    entrypoint:
+      - /bin/bash
+      - /scripts/register-cdc.sh
+    environment:
+      CONNECT_URL: http://connect:8083
+    volumes:
+      - ./scripts/register-cdc.sh:/scripts/register-cdc.sh:ro
+      - ./infra/debezium/postgres.json:/config/postgres.json:ro
+    networks:
+      - core-net
+    depends_on:
+      connect:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: "no"
+
+
 volumes:
   postgres-data:
   minio-data:
   qdrant-data:
+  kafka-data:
 
 networks:
   core-net:

@@ -1,0 +1,77 @@
+===== CP2.2 DETERMINISTIC DATA GENERATION =====
+2026-12-17T04:42:53Z
+===== RUN A: SEED 28 =====
+Seed: 28
+Output: .work/cp2-a
+Accounts: 200
+Orders: 2000
+Credit requests: 300
+Documents: 42
+===== RUN B: SEED 28 =====
+Seed: 28
+Output: .work/cp2-b
+Accounts: 200
+Orders: 2000
+Credit requests: 300
+Documents: 42
+===== RUN C: SEED 29 =====
+Seed: 29
+Output: .work/cp2-c
+Accounts: 200
+Orders: 2000
+Credit requests: 300
+Documents: 42
+===== SAME-SEED BYTE COMPARISON =====
+PASS: Same seed produces identical files
+===== SHA-256 RUN A =====
+2341561e9907aeb17a1b5f986132e25a84dda8a45565b1277776d20753290b12  accounts.csv
+3280aa9689acc50ca0ae41e026c86390ff1a8d8a392675b47c11721b70099628  credit_requests.csv
+bb41bb5cda03ac05d8a699757975aa806a181a10036aa448d2f060be6148df04  orders.csv
+1d73c75e9deba624b86d09da9bd0479a2815181dc4880a0df7fbd347971e259d  documents.json
+===== SHA-256 RUN B =====
+2341561e9907aeb17a1b5f986132e25a84dda8a45565b1277776d20753290b12  accounts.csv
+3280aa9689acc50ca0ae41e026c86390ff1a8d8a392675b47c11721b70099628  credit_requests.csv
+bb41bb5cda03ac05d8a699757975aa806a181a10036aa448d2f060be6148df04  orders.csv
+1d73c75e9deba624b86d09da9bd0479a2815181dc4880a0df7fbd347971e259d  documents.json
+===== DIFFERENT-SEED VERIFICATION =====
+PASS: Different seed changes accounts.csv
+PASS: Different seed changes orders.csv
+PASS: Different seed changes credit_requests.csv
+PASS: Policy documents remain consistent
+===== VALIDATE cp2-a =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== VALIDATE cp2-b =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== VALIDATE cp2-c =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== CP2.2 ACCEPTANCE PASSED =====

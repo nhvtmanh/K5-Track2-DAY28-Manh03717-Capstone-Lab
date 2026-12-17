@@ -1,0 +1,91 @@
+===== CP2.3 SEED DATA LOADER VERIFICATION =====
+2026-12-17T08:19:05Z
+===== DATABASE STATE BEFORE RELOAD =====
+accounts|200|3c37661b81e192740b5f65053574934d
+orders|2000|fe4719dd7d9c8fd7fcb9f949eca1616d
+credit_requests|300|ac48c9ad4d19afb5935e59884ce0eee9
+
+===== SECOND LOAD: SAME DATASET =====
+===== VALIDATING SEED DATA =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== LOADING POSTGRESQL SOURCE DATA =====
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COPY 200
+COPY 2000
+COPY 300
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+COMMIT
+===== SEED DATA LOAD COMPLETED =====
+
+===== DATABASE STATE AFTER RELOAD =====
+accounts|200|3c37661b81e192740b5f65053574934d
+orders|2000|fe4719dd7d9c8fd7fcb9f949eca1616d
+credit_requests|300|ac48c9ad4d19afb5935e59884ce0eee9
+PASS: Reload preserves counts and contents
+
+===== DATABASE INTEGRITY CHECK =====
+===== SOURCE ROW COUNTS =====
+    source_table     | rows 
+---------------------+------
+ crm.accounts        |  200
+ erp.orders          | 2000
+ erp.credit_requests |  300
+(3 rows)
+
+===== SEGMENT DISTRIBUTION =====
+  segment   | accounts |    min     |    max     
+------------+----------+------------+------------
+ enterprise |       20 | 1247000000 | 9954000000
+ mid        |       58 |  211000000 | 1976000000
+ sme        |      122 |   40000000 |  394000000
+(3 rows)
+
+===== REGION DISTRIBUTION =====
+         region          | accounts 
+-------------------------+----------
+ Bắc Trung Bộ            |       25
+ Đông Bắc                |       25
+ Đồng bằng sông Cửu Long |       25
+ Đồng bằng sông Hồng     |       25
+ Đông Nam Bộ             |       25
+ Duyên hải Nam Trung Bộ  |       25
+ Tây Bắc                 |       25
+ Tây Nguyên              |       25
+(8 rows)
+
+===== ORDER STATUS DISTRIBUTION =====
+  status   | orders 
+-----------+--------
+ confirmed |    675
+ draft     |    310
+ paid      |   1015
+(3 rows)
+
+===== CREDIT REQUEST STATUS DISTRIBUTION =====
+  status   | requests 
+-----------+----------
+ approved  |      115
+ rejected  |       46
+ submitted |      139
+(3 rows)
+
+===== INTEGRITY ASSERTIONS =====
+NOTICE:  PASS: All database integrity assertions
+DO
+
+===== CP2.3 ACCEPTANCE PASSED =====

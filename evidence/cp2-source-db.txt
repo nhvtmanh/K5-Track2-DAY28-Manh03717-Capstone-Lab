@@ -1,0 +1,86 @@
+===== CP2.1 SOURCE DATABASE VERIFICATION =====
+2026-12-17T04:01:28Z
+===== SOURCE TABLES =====
+ schemaname |    tablename    
+------------+-----------------
+ crm        | accounts
+ erp        | credit_requests
+ erp        | orders
+(3 rows)
+
+===== TABLE COLUMNS =====
+ table_schema |   table_name    |   column_name   |        data_type         | is_nullable 
+--------------+-----------------+-----------------+--------------------------+-------------
+ crm          | accounts        | id              | text                     | NO
+ crm          | accounts        | display_name    | text                     | NO
+ crm          | accounts        | region          | text                     | NO
+ crm          | accounts        | segment         | text                     | NO
+ crm          | accounts        | status          | text                     | NO
+ crm          | accounts        | credit_vnd      | bigint                   | NO
+ crm          | accounts        | updated_at      | timestamp with time zone | NO
+ erp          | credit_requests | id              | text                     | NO
+ erp          | credit_requests | account_id      | text                     | NO
+ erp          | credit_requests | requested_vnd   | bigint                   | NO
+ erp          | credit_requests | reason          | text                     | NO
+ erp          | credit_requests | status          | text                     | NO
+ erp          | credit_requests | idempotency_key | text                     | NO
+ erp          | credit_requests | updated_at      | timestamp with time zone | NO
+ erp          | orders          | id              | text                     | NO
+ erp          | orders          | account_id      | text                     | NO
+ erp          | orders          | amount_vnd      | bigint                   | NO
+ erp          | orders          | status          | text                     | NO
+ erp          | orders          | updated_at      | timestamp with time zone | NO
+(19 rows)
+
+===== CONSTRAINTS =====
+ schema_name |   table_name    |           constraint_name           |                                      definition                                       
+-------------+-----------------+-------------------------------------+---------------------------------------------------------------------------------------
+ crm         | accounts        | accounts_credit_vnd_check           | CHECK ((credit_vnd >= 0))
+ crm         | accounts        | accounts_pkey                       | PRIMARY KEY (id)
+ crm         | accounts        | accounts_segment_check              | CHECK ((segment = ANY (ARRAY['sme'::text, 'mid'::text, 'enterprise'::text])))
+ crm         | accounts        | accounts_status_check               | CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'pending'::text])))
+ erp         | credit_requests | credit_requests_account_id_fkey     | FOREIGN KEY (account_id) REFERENCES crm.accounts(id) ON DELETE RESTRICT
+ erp         | credit_requests | credit_requests_idempotency_key_key | UNIQUE (idempotency_key)
+ erp         | credit_requests | credit_requests_pkey                | PRIMARY KEY (id)
+ erp         | credit_requests | credit_requests_requested_vnd_check | CHECK ((requested_vnd > 0))
+ erp         | credit_requests | credit_requests_status_check        | CHECK ((status = ANY (ARRAY['submitted'::text, 'approved'::text, 'rejected'::text])))
+ erp         | orders          | orders_account_id_fkey              | FOREIGN KEY (account_id) REFERENCES crm.accounts(id) ON DELETE RESTRICT
+ erp         | orders          | orders_amount_vnd_check             | CHECK ((amount_vnd >= 0))
+ erp         | orders          | orders_pkey                         | PRIMARY KEY (id)
+ erp         | orders          | orders_status_check                 | CHECK ((status = ANY (ARRAY['draft'::text, 'confirmed'::text, 'paid'::text])))
+(13 rows)
+
+===== TABLE PRIVILEGES =====
+  grantee  | table_schema |   table_name    | privilege_type 
+-----------+--------------+-----------------+----------------
+ agent_app | crm          | accounts        | SELECT
+ agent_app | erp          | credit_requests | INSERT
+ agent_app | erp          | credit_requests | SELECT
+ agent_app | erp          | orders          | SELECT
+ cdc       | crm          | accounts        | SELECT
+ cdc       | erp          | credit_requests | SELECT
+ cdc       | erp          | orders          | SELECT
+(7 rows)
+
+===== CDC PUBLICATION =====
+      pubname      | puballtables | pubinsert | pubupdate | pubdelete 
+-------------------+--------------+-----------+-----------+-----------
+ day28_publication | f            | t         | t         | t
+(1 row)
+
+      pubname      | schemaname |    tablename    
+-------------------+------------+-----------------
+ day28_publication | crm        | accounts
+ day28_publication | erp        | credit_requests
+ day28_publication | erp        | orders
+(3 rows)
+
+===== INITIAL ROW COUNTS =====
+    source_table     | rows 
+---------------------+------
+ crm.accounts        |    0
+ erp.orders          |    0
+ erp.credit_requests |    0
+(3 rows)
+
+===== VERIFICATION QUERIES COMPLETED =====

@@ -1,0 +1,803 @@
+===== CP2 — CDC ACCEPTANCE EVIDENCE =====
+2026-12-17T14:08:35Z
+
+===== SOURCE: cp2-debezium-connector.txt =====
+
+===== CP2.5 DEBEZIUM CONNECTOR VERIFICATION =====
+2026-12-17T08:39:22Z
+===== WAITING FOR CONNECTOR =====
+===== CONNECTOR STATUS =====
+{
+  "name": "vin-postgres",
+  "connector": "RUNNING",
+  "tasks": [
+    {
+      "id": 0,
+      "state": "RUNNING"
+    }
+  ],
+  "type": "source"
+}
+PASS: Connector and task RUNNING
+===== REGISTERED CONNECTORS =====
+true
+===== POSTGRESQL REPLICATION SLOT =====
+ slot_name  |  plugin  | slot_type | database | active | restart_lsn | confirmed_flush_lsn 
+------------+----------+-----------+----------+--------+-------------+---------------------
+ day28_slot | pgoutput | logical   | capstone | t      | 0/34258B8   | 0/34258F0
+(1 row)
+
+NOTICE:  PASS: Debezium replication slot exists
+DO
+===== PUBLICATION TABLES =====
+      pubname      | schemaname |    tablename    
+-------------------+------------+-----------------
+ day28_publication | crm        | accounts
+ day28_publication | erp        | credit_requests
+ day28_publication | erp        | orders
+(3 rows)
+
+===== WAITING FOR CDC TOPICS =====
+__consumer_offsets
+connect-configs
+connect-offsets
+connect-status
+vin.crm.accounts
+vin.erp.credit_requests
+vin.erp.orders
+PASS: All three CDC topics exist
+===== CP2.5 ACCEPTANCE PASSED =====
+
+
+===== SOURCE: cp2-snapshot.txt =====
+
+===== CP2.6 INITIAL SNAPSHOT VERIFICATION =====
+2026-12-17T08:40:44Z
+
+===== VERIFY crm.accounts =====
+PostgreSQL row count: 200
+----- KAFKA END OFFSETS -----
+vin.crm.accounts:0:200
+Kafka total end offsets: 200
+----- CONSUME SNAPSHOT EVENTS -----
+Processed a total of 200 messages
+----- EVENT VALIDATION -----
+true
+PASS: Snapshot event count and operation
+----- SNAPSHOT STATISTICS -----
+{
+  "total_events": 200,
+  "snapshot_events": 200,
+  "unique_ids": 200,
+  "operation_codes": [
+    "r"
+  ]
+}
+----- COMPARE SOURCE IDS -----
+PASS: All source IDs match Kafka IDs
+----- COMPARE RECORD CONTENT -----
+PASS: Source record content matches
+----- SAMPLE EVENT -----
+{
+  "op": "r",
+  "id": "C-1001",
+  "source": {
+    "db": "capstone",
+    "schema": "crm",
+    "table": "accounts",
+    "snapshot": "first"
+  }
+}
+PASS: crm.accounts snapshot verified
+
+===== VERIFY erp.orders =====
+PostgreSQL row count: 2000
+----- KAFKA END OFFSETS -----
+vin.erp.orders:0:2000
+Kafka total end offsets: 2000
+----- CONSUME SNAPSHOT EVENTS -----
+Processed a total of 2000 messages
+----- EVENT VALIDATION -----
+true
+PASS: Snapshot event count and operation
+----- SNAPSHOT STATISTICS -----
+{
+  "total_events": 2000,
+  "snapshot_events": 2000,
+  "unique_ids": 2000,
+  "operation_codes": [
+    "r"
+  ]
+}
+----- COMPARE SOURCE IDS -----
+PASS: All source IDs match Kafka IDs
+----- COMPARE RECORD CONTENT -----
+PASS: Source record content matches
+----- SAMPLE EVENT -----
+{
+  "op": "r",
+  "id": "O-10001",
+  "source": {
+    "db": "capstone",
+    "schema": "erp",
+    "table": "orders",
+    "snapshot": "first_in_data_collection"
+  }
+}
+PASS: erp.orders snapshot verified
+
+===== VERIFY erp.credit_requests =====
+PostgreSQL row count: 300
+----- KAFKA END OFFSETS -----
+vin.erp.credit_requests:0:300
+Kafka total end offsets: 300
+----- CONSUME SNAPSHOT EVENTS -----
+Processed a total of 300 messages
+----- EVENT VALIDATION -----
+true
+PASS: Snapshot event count and operation
+----- SNAPSHOT STATISTICS -----
+{
+  "total_events": 300,
+  "snapshot_events": 300,
+  "unique_ids": 300,
+  "operation_codes": [
+    "r"
+  ]
+}
+----- COMPARE SOURCE IDS -----
+PASS: All source IDs match Kafka IDs
+----- COMPARE RECORD CONTENT -----
+PASS: Source record content matches
+----- SAMPLE EVENT -----
+{
+  "op": "r",
+  "id": "R-1001",
+  "source": {
+    "db": "capstone",
+    "schema": "erp",
+    "table": "credit_requests",
+    "snapshot": "first_in_data_collection"
+  }
+}
+PASS: erp.credit_requests snapshot verified
+
+===== FINAL SNAPSHOT SUMMARY =====
+accounts: 200
+orders: 2000
+credit_requests: 300
+===== CONNECTOR FINAL STATUS =====
+{
+  "name": "vin-postgres",
+  "connector": "RUNNING",
+  "tasks": [
+    {
+      "id": 0,
+      "state": "RUNNING"
+    }
+  ]
+}
+===== CP2.6 ACCEPTANCE PASSED =====
+
+
+===== SOURCE: cp2-live-cdc.txt =====
+
+===== CP2.7 LIVE CDC VERIFICATION =====
+2026-12-17T08:42:04Z
+===== CONNECTOR PRE-CHECK =====
+true
+===== SELECT SOURCE ACCOUNT =====
+{
+  "id": "C-1001",
+  "credit_vnd": 131000000,
+  "segment": "sme"
+}
+Account ID: C-1001
+Old credit: 131000000
+Expected new credit: 130000000
+===== CAPTURE KAFKA END OFFSET =====
+vin.crm.accounts:0:200
+Next event offset: 200
+===== UPDATE POSTGRESQL =====
+{
+  "id": "C-1001",
+  "credit_vnd": 130000000,
+  "updated_at": "2026-12-17T08:42:06.462318+00:00"
+}
+true
+PASS: PostgreSQL update committed
+===== CONSUME NEW CDC EVENT =====
+Processed a total of 1 messages
+===== CDC EVENT DETAILS =====
+{
+  "op": "u",
+  "account_id": "C-1001",
+  "credit_vnd": 130000000,
+  "updated_at": "2026-12-17T08:42:06.462318Z",
+  "source": {
+    "db": "capstone",
+    "schema": "crm",
+    "table": "accounts",
+    "snapshot": "false",
+    "lsn": 54696872
+  },
+  "source_ms": 1797496926463,
+  "captured_ms": 1797496926922,
+  "cdc_delay_ms": 459
+}
+===== ASSERT CDC EVENT =====
+true
+PASS: CDC operation, account ID and credit match
+===== INDEPENDENT POSTGRESQL READBACK =====
+PostgreSQL credit: 130000000
+Kafka credit: 130000000
+PASS: PostgreSQL and Kafka values match
+===== CDC LATENCY =====
+Debezium CDC delay: 459 ms
+End-to-end observation time: 2185 ms
+PASS: CDC delay within 5 seconds
+===== KAFKA FINAL OFFSET =====
+vin.crm.accounts:0:201
+PASS: Exactly one new CDC event
+===== CONNECTOR FINAL STATUS =====
+{
+  "name": "vin-postgres",
+  "connector": "RUNNING",
+  "tasks": [
+    {
+      "id": 0,
+      "state": "RUNNING"
+    }
+  ]
+}
+===== CP2.7 ACCEPTANCE PASSED =====
+
+
+===== SOURCE: cp2-automation.txt =====
+
+===== CP2.8.4 STARTUP AND PERSISTENCE =====
+2026-12-17T14:04:10Z
+===== BASELINE STATE =====
+===== DATABASE FINGERPRINT =====
+crm.accounts|200|b8e64b55cd70122f50cec9d6a067dfee
+erp.orders|2000|fe4719dd7d9c8fd7fcb9f949eca1616d
+erp.credit_requests|300|ac48c9ad4d19afb5935e59884ce0eee9
+===== CP2 LIVE CDC ACCOUNT =====
+C-1001|130000000
+===== SEED INITIALIZATION MARKER =====
+capstone-source|2026-12-17 08:49:51.145678+00
+===== KAFKA END OFFSETS =====
+vin.crm.accounts:0:201
+vin.erp.orders:0:2000
+vin.erp.credit_requests:0:300
+===== REPLICATION SLOT IDENTITY =====
+day28_slot|pgoutput|logical|capstone|t
+===== CONNECTOR IDENTITY =====
+["vin-postgres"]
+===== CONNECTOR STATUS =====
+{"connector":"RUNNING","name":"vin-postgres","tasks":[{"id":0,"state":"RUNNING"}]}
+===== PERSISTENT VOLUMES =====
+vin-day28_kafka-data
+vin-day28_minio-data
+vin-day28_postgres-data
+vin-day28_qdrant-data
+true
+PASS: Expected CP2 state verified
+===== REPEATED MAKE UP =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-vllm-embedding-1 Running 
+ Container vin-day28-litellm-1 Running 
+ Container vin-day28-qdrant-1 Running 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-litellm-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm minio-init
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-bf084f0c7907 Creating 
+ Container vin-day28-minio-init-run-bf084f0c7907 Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+make up-cp2
+make[1]: Entering directory '/mnt/d/Codespace/AI20K/K5-Track2-DAY28-Manh03717-Capstone-Lab'
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 120 postgres
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 < infra/postgres/migrations/020-source.sql
+BEGIN
+CREATE TABLE
+NOTICE:  relation "accounts" already exists, skipping
+NOTICE:  relation "orders" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "credit_requests" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "idx_orders_account_id" already exists, skipping
+CREATE INDEX
+CREATE INDEX
+NOTICE:  relation "idx_credit_requests_account_id" already exists, skipping
+REVOKE
+GRANT
+GRANT
+DO
+COMMIT
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 < infra/postgres/migrations/021-seed-state.sql
+BEGIN
+NOTICE:  schema "lab_meta" already exists, skipping
+CREATE SCHEMA
+REVOKE
+NOTICE:  relation "seed_state" already exists, skipping
+CREATE TABLE
+REVOKE
+COMMIT
+python3 scripts/generate-data.py --seed "28" --output-dir ".work/seed"
+Seed: 28
+Output: .work/seed
+Accounts: 200
+Orders: 2000
+Credit requests: 300
+Documents: 42
+bash scripts/load-seed.sh ".work/seed"
+===== VALIDATING SEED DATA =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== LOADING POSTGRESQL SOURCE DATA =====
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COPY 200
+COPY 2000
+COPY 300
+SKIP: Source dataset already initialized
+COMMIT
+===== SEED DATA LOAD COMPLETED =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 kafka connect
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-connect-1 Running 
+ Container vin-day28-kafka-1 Running 
+ Container vin-day28-kafka-init-1 Starting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-kafka-init-1 Started 
+ Container vin-day28-kafka-init-1 Waiting 
+ Container vin-day28-kafka-init-1 Exited 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-connect-1 Waiting 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-kafka-init-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-kafka-init-1 Exited 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-connect-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm --no-deps register-cdc
+ Container vin-day28-register-cdc-run-bc199eeb9f3b Creating 
+ Container vin-day28-register-cdc-run-bc199eeb9f3b Created 
+===== WAITING FOR KAFKA CONNECT =====
+===== REGISTER CDC CONNECTOR =====
+PASS: Connector already exists
+Existing configuration retained
+===== WAITING FOR CONNECTOR TASK =====
+PASS: Connector and task RUNNING
+===== CDC REGISTRATION COMPLETED =====
+curl -fsS http://127.0.0.1:28115/connectors/vin-postgres/config | jq -e --slurpfile expected infra/debezium/postgres.json '. as $actual | $expected[0] | to_entries | all(.[]; $actual[.key] == .value)'
+true
+curl -fsS http://127.0.0.1:28115/connectors/vin-postgres/status | jq -e '.connector.state == "RUNNING" and (.tasks | length == 1) and all(.tasks[]; .state == "RUNNING")'
+true
+PASS: Source database and CDC ready
+make[1]: Leaving directory '/mnt/d/Codespace/AI20K/K5-Track2-DAY28-Manh03717-Capstone-Lab'
+PASS: CP1 and CP2 infrastructure ready
+===== STATE AFTER REPEATED STARTUP =====
+===== DATABASE FINGERPRINT =====
+crm.accounts|200|b8e64b55cd70122f50cec9d6a067dfee
+erp.orders|2000|fe4719dd7d9c8fd7fcb9f949eca1616d
+erp.credit_requests|300|ac48c9ad4d19afb5935e59884ce0eee9
+===== CP2 LIVE CDC ACCOUNT =====
+C-1001|130000000
+===== SEED INITIALIZATION MARKER =====
+capstone-source|2026-12-17 08:49:51.145678+00
+===== KAFKA END OFFSETS =====
+vin.crm.accounts:0:201
+vin.erp.orders:0:2000
+vin.erp.credit_requests:0:300
+===== REPLICATION SLOT IDENTITY =====
+day28_slot|pgoutput|logical|capstone|t
+===== CONNECTOR IDENTITY =====
+["vin-postgres"]
+===== CONNECTOR STATUS =====
+{"connector":"RUNNING","name":"vin-postgres","tasks":[{"id":0,"state":"RUNNING"}]}
+===== PERSISTENT VOLUMES =====
+vin-day28_kafka-data
+vin-day28_minio-data
+vin-day28_postgres-data
+vin-day28_qdrant-data
+true
+PASS: Expected CP2 state verified
+PASS: Repeated startup preserves persistent state
+===== SERVICE HEALTH =====
+postgres: health=healthy oom=false
+minio: health=healthy oom=false
+qdrant: health=healthy oom=false
+vllm-embedding: health=healthy oom=false
+litellm: health=healthy oom=false
+kafka: health=healthy oom=false
+connect: health=healthy oom=false
+PASS: All seven services healthy
+===== STOP SERVICES =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" stop
+ Container vin-day28-litellm-1 Stopping 
+ Container vin-day28-connect-1 Stopping 
+ Container vin-day28-minio-1 Stopping 
+ Container vin-day28-qdrant-1 Stopping 
+ Container vin-day28-qdrant-1 Stopped 
+ Container vin-day28-minio-1 Stopped 
+ Container vin-day28-connect-1 Stopped 
+ Container vin-day28-kafka-1 Stopping 
+ Container vin-day28-litellm-1 Stopped 
+ Container vin-day28-vllm-embedding-1 Stopping 
+ Container vin-day28-postgres-1 Stopping 
+ Container vin-day28-postgres-1 Stopped 
+ Container vin-day28-kafka-1 Stopped 
+ Container vin-day28-kafka-init-1 Stopping 
+ Container vin-day28-kafka-init-1 Stopped 
+ Container vin-day28-vllm-embedding-1 Stopped 
+PASS: Services stopped; persistent data retained
+===== STOPPED SERVICE STATUS =====
+NAME                         IMAGE                                         COMMAND                   SERVICE          CREATED        STATUS                                PORTS
+vin-day28-connect-1          quay.io/debezium/connect:3.2.0.Final          "/docker-entrypoint.…"    connect          6 hours ago    Exited (143) 5 seconds ago            
+vin-day28-kafka-1            apache/kafka:3.9.1                            "/__cacert_entrypoin…"    kafka            6 hours ago    Exited (143) 3 seconds ago            
+vin-day28-kafka-init-1       apache/kafka:3.9.1                            "/bin/sh -ec 'echo \"…"   kafka-init       6 hours ago    Exited (0) 16 seconds ago             
+vin-day28-litellm-1          ghcr.io/berriai/litellm:v1.111.0              "/app/docker-entrypo…"    litellm          11 hours ago   Exited (137) 4 seconds ago            
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"    minio            11 hours ago   Exited (0) 7 seconds ago              
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"    postgres         11 hours ago   Exited (0) 3 seconds ago              
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"         qdrant           11 hours ago   Exited (143) 7 seconds ago            
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"    vllm-embedding   11 hours ago   Exited (137) Less than a second ago   
+===== RESTART SERVICES =====
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+bash scripts/download-models.sh
+PASS: Embedding model already available
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+463M	models/embed
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 postgres minio qdrant vllm-embedding litellm
+ Container vin-day28-minio-1 Starting 
+ Container vin-day28-postgres-1 Starting 
+ Container vin-day28-vllm-embedding-1 Starting 
+ Container vin-day28-qdrant-1 Starting 
+ Container vin-day28-minio-1 Started 
+ Container vin-day28-postgres-1 Started 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-qdrant-1 Started 
+ Container vin-day28-vllm-embedding-1 Started 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-litellm-1 Starting 
+ Container vin-day28-litellm-1 Started 
+ Container vin-day28-qdrant-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-litellm-1 Waiting 
+ Container vin-day28-vllm-embedding-1 Waiting 
+ Container vin-day28-qdrant-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-vllm-embedding-1 Healthy 
+ Container vin-day28-litellm-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm minio-init
+ Container vin-day28-minio-1 Running 
+ Container vin-day28-minio-1 Waiting 
+ Container vin-day28-minio-1 Healthy 
+ Container vin-day28-minio-init-run-46190dde7558 Creating 
+ Container vin-day28-minio-init-run-46190dde7558 Created 
+Bucket created successfully `capstone/lake`.
+Bucket created successfully `capstone/artifacts`.
+Bucket created successfully `capstone/langfuse`.
+[2026-12-17 02:46:38 UTC]     0B artifacts/
+[2026-12-17 02:46:38 UTC]     0B lake/
+[2026-12-17 02:46:38 UTC]     0B langfuse/
+===== MINIO BUCKET INITIALIZATION COMPLETED =====
+PASS: Core infrastructure ready
+make up-cp2
+make[1]: Entering directory '/mnt/d/Codespace/AI20K/K5-Track2-DAY28-Manh03717-Capstone-Lab'
+bash scripts/init-env.sh
+KEEP: PG_ADMIN_PASSWORD
+KEEP: CDC_PASSWORD
+KEEP: INGEST_DB_PASSWORD
+KEEP: APP_DB_PASSWORD
+KEEP: AIRFLOW_DB_PASSWORD
+KEEP: LITELLM_DB_PASSWORD
+KEEP: LANGFUSE_DB_PASSWORD
+KEEP: AGENT_DB_PASSWORD
+KEEP: MINIO_ROOT_PASSWORD
+KEEP: QDRANT_API_KEY
+KEEP: LITELLM_MASTER_KEY
+KEEP: JWT_SECRET
+KEEP: PIPELINE_TOKEN
+KEEP: SANDBOX_TOKEN
+KEEP: A2A_TOKEN
+KEEP: ANALYST_PASSWORD
+KEEP: VIEWER_PASSWORD
+SKIP: LLM_API_KEY (managed separately)
+SKIP: LLM_MODEL (managed separately)
+
+===== ENVIRONMENT INITIALIZATION =====
+Generated: 0
+Preserved: 17
+Skipped:   2
+Completed successfully.
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" config --quiet
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 120 postgres
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 < infra/postgres/migrations/020-source.sql
+BEGIN
+CREATE TABLE
+NOTICE:  relation "accounts" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "orders" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "credit_requests" already exists, skipping
+CREATE INDEX
+NOTICE:  relation "idx_orders_account_id" already exists, skipping
+CREATE INDEX
+NOTICE:  relation "idx_credit_requests_account_id" already exists, skipping
+REVOKE
+GRANT
+GRANT
+DO
+COMMIT
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" exec -T postgres psql -X -U postgres -d capstone -v ON_ERROR_STOP=1 < infra/postgres/migrations/021-seed-state.sql
+BEGIN
+CREATE SCHEMA
+NOTICE:  schema "lab_meta" already exists, skipping
+REVOKE
+CREATE TABLE
+NOTICE:  relation "seed_state" already exists, skipping
+REVOKE
+COMMIT
+python3 scripts/generate-data.py --seed "28" --output-dir ".work/seed"
+Seed: 28
+Output: .work/seed
+Accounts: 200
+Orders: 2000
+Credit requests: 300
+Documents: 42
+bash scripts/load-seed.sh ".work/seed"
+===== VALIDATING SEED DATA =====
+PASS: Dataset sizes: 200 / 2000 / 300 / 42
+PASS: Unique IDs, idempotency keys and non-empty fields
+PASS: Exactly 8 regions
+PASS: Account domains, timestamps and segment caps
+PASS: Order foreign keys, domains and amounts
+PASS: Credit request foreign keys, domains and amounts
+PASS: Accounts without dependent records: 10
+PASS: Document schema, categories and RBAC
+PASS: Prompt injection fixture
+PASS: UTF-8 encoding and LF line endings
+===== SEED DATA VALIDATION PASSED =====
+===== LOADING POSTGRESQL SOURCE DATA =====
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COPY 200
+COPY 2000
+COPY 300
+SKIP: Source dataset already initialized
+COMMIT
+===== SEED DATA LOAD COMPLETED =====
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" up -d --wait --wait-timeout 300 kafka connect
+ Container vin-day28-postgres-1 Running 
+ Container vin-day28-kafka-init-1 Starting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-kafka-init-1 Started 
+ Container vin-day28-kafka-init-1 Waiting 
+ Container vin-day28-kafka-init-1 Exited 
+ Container vin-day28-kafka-1 Starting 
+ Container vin-day28-kafka-1 Started 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-connect-1 Starting 
+ Container vin-day28-connect-1 Started 
+ Container vin-day28-kafka-init-1 Waiting 
+ Container vin-day28-connect-1 Waiting 
+ Container vin-day28-postgres-1 Waiting 
+ Container vin-day28-kafka-1 Waiting 
+ Container vin-day28-kafka-init-1 Exited 
+ Container vin-day28-kafka-1 Healthy 
+ Container vin-day28-postgres-1 Healthy 
+ Container vin-day28-connect-1 Healthy 
+docker compose --env-file "/home/nhvtmanh/.config/capstone-lab/.env" run --rm --no-deps register-cdc
+ Container vin-day28-register-cdc-run-ae5439b2434c Creating 
+ Container vin-day28-register-cdc-run-ae5439b2434c Created 
+===== WAITING FOR KAFKA CONNECT =====
+===== REGISTER CDC CONNECTOR =====
+PASS: Connector already exists
+Existing configuration retained
+===== WAITING FOR CONNECTOR TASK =====
+PASS: Connector and task RUNNING
+===== CDC REGISTRATION COMPLETED =====
+curl -fsS http://127.0.0.1:28115/connectors/vin-postgres/config | jq -e --slurpfile expected infra/debezium/postgres.json '. as $actual | $expected[0] | to_entries | all(.[]; $actual[.key] == .value)'
+true
+curl -fsS http://127.0.0.1:28115/connectors/vin-postgres/status | jq -e '.connector.state == "RUNNING" and (.tasks | length == 1) and all(.tasks[]; .state == "RUNNING")'
+true
+PASS: Source database and CDC ready
+make[1]: Leaving directory '/mnt/d/Codespace/AI20K/K5-Track2-DAY28-Manh03717-Capstone-Lab'
+PASS: CP1 and CP2 infrastructure ready
+===== STATE AFTER STOP AND START =====
+===== DATABASE FINGERPRINT =====
+crm.accounts|200|b8e64b55cd70122f50cec9d6a067dfee
+erp.orders|2000|fe4719dd7d9c8fd7fcb9f949eca1616d
+erp.credit_requests|300|ac48c9ad4d19afb5935e59884ce0eee9
+===== CP2 LIVE CDC ACCOUNT =====
+C-1001|130000000
+===== SEED INITIALIZATION MARKER =====
+capstone-source|2026-12-17 08:49:51.145678+00
+===== KAFKA END OFFSETS =====
+vin.crm.accounts:0:201
+vin.erp.orders:0:2000
+vin.erp.credit_requests:0:300
+===== REPLICATION SLOT IDENTITY =====
+day28_slot|pgoutput|logical|capstone|t
+===== CONNECTOR IDENTITY =====
+["vin-postgres"]
+===== CONNECTOR STATUS =====
+{"connector":"RUNNING","name":"vin-postgres","tasks":[{"id":0,"state":"RUNNING"}]}
+===== PERSISTENT VOLUMES =====
+vin-day28_kafka-data
+vin-day28_minio-data
+vin-day28_postgres-data
+vin-day28_qdrant-data
+true
+PASS: Expected CP2 state verified
+PASS: Stop/start preserves persistent state
+===== SERVICE HEALTH =====
+postgres: health=healthy oom=false
+minio: health=healthy oom=false
+qdrant: health=healthy oom=false
+vllm-embedding: health=healthy oom=false
+litellm: health=healthy oom=false
+kafka: health=healthy oom=false
+connect: health=healthy oom=false
+PASS: All seven services healthy
+===== FINAL RESOURCE USAGE =====
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       6.7Gi       274Mi        69Mi       3.0Gi       3.0Gi
+Swap:          4.0Gi        10Mi       4.0Gi
+NAME                         MEM USAGE / LIMIT     CPU %
+vin-day28-connect-1          576.9MiB / 1.27GiB    2.25%
+vin-day28-kafka-1            374.8MiB / 1.172GiB   2.76%
+vin-day28-litellm-1          1.025GiB / 2GiB       0.16%
+vin-day28-vllm-embedding-1   3.768GiB / 5GiB       7.44%
+vin-day28-qdrant-1           55.96MiB / 1GiB       0.06%
+vin-day28-minio-1            85.19MiB / 800MiB     0.03%
+vin-day28-postgres-1         59.22MiB / 1GiB       0.00%
+===== CP2.8.4 ACCEPTANCE PASSED =====
+

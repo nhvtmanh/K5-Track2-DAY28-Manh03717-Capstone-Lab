@@ -1,0 +1,88 @@
+===== CP2.4 FINAL VERIFICATION =====
+2026-12-17T08:32:26Z
+===== CONTAINER STATUS =====
+NAME                         IMAGE                                         COMMAND                   SERVICE          CREATED         STATUS                     PORTS
+vin-day28-connect-1          quay.io/debezium/connect:3.2.0.Final          "/docker-entrypoint.…"    connect          6 minutes ago   Up 3 minutes (healthy)     127.0.0.1:28115->8083/tcp
+vin-day28-kafka-1            apache/kafka:3.9.1                            "/__cacert_entrypoin…"    kafka            6 minutes ago   Up 3 minutes (healthy)     9092/tcp
+vin-day28-kafka-init-1       apache/kafka:3.9.1                            "/bin/sh -ec 'echo \"…"   kafka-init       3 minutes ago   Exited (0) 3 minutes ago   
+vin-day28-litellm-1          ghcr.io/berriai/litellm:v1.111.0              "/app/docker-entrypo…"    litellm          5 hours ago     Up 5 hours (healthy)       127.0.0.1:28108->4000/tcp
+vin-day28-minio-1            capstone/minio:RELEASE.2025-10-15T17-29-55Z   "minio server /data …"    minio            6 hours ago     Up 5 hours (healthy)       127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+vin-day28-postgres-1         pgvector/pgvector:pg16                        "docker-entrypoint.s…"    postgres         6 hours ago     Up 5 hours (healthy)       5432/tcp
+vin-day28-qdrant-1           qdrant/qdrant:v1.20.3                         "./entrypoint.sh"         qdrant           6 hours ago     Up 5 hours (healthy)       127.0.0.1:28107->6333/tcp
+vin-day28-vllm-embedding-1   vllm/vllm-openai-cpu:v0.35.0                  "vllm serve /models/…"    vllm-embedding   5 hours ago     Up 5 hours (healthy)       
+===== KAFKA KRAFT QUORUM =====
+ClusterId:              5L6g3nShT-eMCtK--X86sw
+LeaderId:               1
+LeaderEpoch:            1
+HighWatermark:          491
+MaxFollowerLag:         0
+MaxFollowerLagTimeMs:   0
+CurrentVoters:          [{"id": 1, "directoryId": null, "endpoints": ["CONTROLLER://kafka:9093"]}]
+CurrentObservers:       []
+===== KAFKA INTERNAL TOPICS =====
+__consumer_offsets
+connect-configs
+connect-offsets
+connect-status
+PASS: connect-configs exists
+PASS: connect-offsets exists
+PASS: connect-status exists
+===== CONNECT REST API =====
+{
+  "version": "4.0.0",
+  "commit": "985bc99521dd22bb",
+  "kafka_cluster_id": "5L6g3nShT-eMCtK--X86sw"
+}
+true
+PASS: Connect ready
+===== DEBEZIUM POSTGRESQL PLUGIN =====
+[
+  {
+    "class": "io.debezium.connector.postgresql.PostgresConnector",
+    "type": "source",
+    "version": "3.2.0.Final"
+  }
+]
+PASS: PostgreSQL connector plugin available
+===== NETWORK MEMBERSHIP =====
+postgres: ["vin-day28_core-net"]
+kafka: ["vin-day28_core-net"]
+connect: ["vin-day28_core-net"]
+PASS: CDC services share core-net
+===== PORT EXPOSURE =====
+Kafka published ports: none
+Connect published port: 127.0.0.1:28115
+PASS: Port exposure correct
+===== KAFKA PERSISTENT VOLUME =====
+[
+  {
+    "Type": "volume",
+    "Name": "vin-day28_kafka-data",
+    "Source": "/var/lib/docker/volumes/vin-day28_kafka-data/_data",
+    "Destination": "/tmp/kraft-combined-logs",
+    "Driver": "local",
+    "Mode": "rw",
+    "RW": true,
+    "Propagation": ""
+  }
+]
+PASS: Kafka persistent volume mounted
+===== SOURCE DATA COUNTS =====
+200
+2000
+300
+PASS: Source data counts preserved
+===== MEMORY USAGE =====
+NAME                         MEM USAGE / LIMIT     MEM %     CPU %
+vin-day28-connect-1          758.2MiB / 1.27GiB    58.32%    0.60%
+vin-day28-kafka-1            376.7MiB / 1.172GiB   31.39%    1.80%
+vin-day28-litellm-1          1013MiB / 2GiB        49.44%    0.19%
+vin-day28-vllm-embedding-1   3.632GiB / 5GiB       72.63%    0.94%
+vin-day28-qdrant-1           45.31MiB / 1GiB       4.42%     0.08%
+vin-day28-minio-1            105.9MiB / 800MiB     13.24%    0.04%
+vin-day28-postgres-1         61.42MiB / 1GiB       6.00%     4.92%
+===== SYSTEM MEMORY =====
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       6.5Gi       296Mi        74Mi       3.2Gi       3.2Gi
+Swap:          4.0Gi       4.3Mi       4.0Gi
+===== CP2.4 ACCEPTANCE PASSED =====
