@@ -183,11 +183,11 @@ def generate_documents():
                 "không tạo thêm bản ghi."
             ),
             (
-                "Thẩm quyền phê duyệt tín dụng",
+                "Thẩm quyền phê duyệt hạn mức tín dụng",
                 "viewer",
-                "Viewer không được tạo hoặc duyệt yêu cầu. "
-                "Analyst được xác nhận thao tác tạo yêu cầu. "
-                "Phê duyệt nghiệp vụ tín dụng là bước riêng biệt."
+                "Ai được phê duyệt thao tác gửi yêu cầu nâng hạn mức tín dụng? "
+                "Analyst được duyệt thao tác gửi yêu cầu. Viewer không có quyền này. "
+                "Phê duyệt nghiệp vụ hạn mức tín dụng là bước riêng biệt."
             ),
             (
                 "Kiểm tra yêu cầu vượt trần",

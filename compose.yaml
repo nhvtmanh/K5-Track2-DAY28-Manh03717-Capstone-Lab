@@ -1,5 +1,17 @@
 name: vin-day28
 
+x-airflow-environment: &airflow-environment
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  AIRFLOW__CORE__PARALLELISM: "4"
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@postgres:5432/airflow
+  AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:-}
+  AIRFLOW__WEBSERVER__WORKERS: "2"
+  AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+  AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+  PIPELINE_URL: http://pipeline:8000
+  PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -374,12 +386,107 @@ services:
     mem_limit: 128m
     restart: "no"
 
+  pipeline:
+    build: ./services/pipeline
+    env_file:
+      - path: ${PIPELINE_ENV_FILE:-.work/pipeline.env}
+        required: false
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD}
+      PIPELINE_TOKEN: ${PIPELINE_TOKEN}
+      LITELLM_URL: http://litellm:4000
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      CONTRACT_PATH: /config/contract.yaml
+      DOCUMENTS_PATH: /data/documents.json
+      RAYON_NUM_THREADS: "2"
+    volumes:
+      - ./infra/pipeline/contract.yaml:/config/contract.yaml:ro
+      - ${SEED_DIR:-./.work/seed}:/data:ro
+    ports: ["127.0.0.1:28116:8000"]
+    networks: [core-net]
+    mem_limit: 2g
+    depends_on:
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow-init:
+    image: apache/airflow:2.11.1-python3.11
+    command: ["bash", "/opt/airflow/init.sh"]
+    environment:
+      <<: *airflow-environment
+      AIRFLOW_UI_PASSWORD: ${AIRFLOW_UI_PASSWORD:-}
+    volumes:
+      - ./infra/airflow/init.sh:/opt/airflow/init.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [core-net]
+    mem_limit: 900m
+    restart: "no"
+
+  airflow:
+    image: apache/airflow:2.11.1-python3.11
+    command: ["webserver"]
+    environment: *airflow-environment
+    volumes:
+      - ./infra/airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+    ports: ["127.0.0.1:28102:8080"]
+    networks: [core-net]
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    mem_limit: 1800m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  airflow-scheduler:
+    image: apache/airflow:2.11.1-python3.11
+    command: ["scheduler"]
+    environment: *airflow-environment
+    volumes:
+      - ./infra/airflow/dags:/opt/airflow/dags:ro
+      - airflow-logs:/opt/airflow/logs
+    networks: [core-net]
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+      pipeline:
+        condition: service_healthy
+    mem_limit: 1800m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8974/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
 volumes:
   postgres-data:
   minio-data:
   qdrant-data:
   kafka-data:
+  airflow-logs:
 
 networks:
   core-net:

@@ -1,0 +1,42 @@
+name: day28-silver
+version: 1.0.0
+checks:
+  accounts:
+    nonempty: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM accounts
+    unique_id: SELECT count(*) - count(DISTINCT id) FROM accounts
+    required_text: SELECT count(*) FROM accounts WHERE coalesce(trim(display_name), '') = '' OR coalesce(trim(region), '') = ''
+    valid_segment: SELECT count(*) FROM accounts WHERE segment IS NULL OR segment NOT IN ('sme', 'mid', 'enterprise')
+    valid_status: SELECT count(*) FROM accounts WHERE status IS NULL OR status NOT IN ('active', 'paused', 'pending')
+    credit_nonnegative: SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0
+    credit_segment_cap:
+      sql: |
+        SELECT count(*) FROM accounts WHERE credit_vnd >
+          CASE segment WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 END
+      sample: |
+        SELECT id, segment, credit_vnd FROM accounts WHERE credit_vnd >
+          CASE segment WHEN 'sme' THEN 400000000 WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 END
+        ORDER BY id LIMIT 50
+    valid_timestamp: SELECT count(*) FROM accounts WHERE try_cast(updated_at AS TIMESTAMPTZ) IS NULL
+  orders:
+    nonempty: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM orders
+    unique_id: SELECT count(*) - count(DISTINCT id) FROM orders
+    valid_account: SELECT count(*) FROM orders o LEFT JOIN accounts a ON o.account_id = a.id WHERE a.id IS NULL
+    valid_amount: SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0
+    valid_status: SELECT count(*) FROM orders WHERE status IS NULL OR status NOT IN ('draft', 'confirmed', 'paid')
+    valid_timestamp: SELECT count(*) FROM orders WHERE try_cast(updated_at AS TIMESTAMPTZ) IS NULL
+  credit_requests:
+    nonempty: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM credit_requests
+    unique_id: SELECT count(*) - count(DISTINCT id) FROM credit_requests
+    valid_account: SELECT count(*) FROM credit_requests q LEFT JOIN accounts a ON q.account_id = a.id WHERE a.id IS NULL
+    valid_amount: SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0
+    required_text: SELECT count(*) FROM credit_requests WHERE coalesce(trim(reason), '') = '' OR coalesce(trim(idempotency_key), '') = ''
+    unique_idempotency: SELECT count(*) - count(DISTINCT idempotency_key) FROM credit_requests
+    valid_status: SELECT count(*) FROM credit_requests WHERE status IS NULL OR status NOT IN ('submitted', 'approved', 'rejected')
+    valid_timestamp: SELECT count(*) FROM credit_requests WHERE try_cast(updated_at AS TIMESTAMPTZ) IS NULL
+  documents:
+    nonempty: SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM documents
+    unique_id: SELECT count(*) - count(DISTINCT id) FROM documents
+    valid_id: SELECT count(*) FROM documents WHERE id IS NULL OR NOT regexp_full_match(id, 'DOC-[A-Z]+-[0-9]{2,}')
+    required_text: SELECT count(*) FROM documents WHERE coalesce(trim(title), '') = '' OR coalesce(trim(content), '') = ''
+    valid_category: SELECT count(*) FROM documents WHERE category IS NULL OR category NOT IN ('credit', 'order', 'data', 'ops', 'privacy', 'agent', 'vendor')
+    valid_role: SELECT count(*) FROM documents WHERE min_role IS NULL OR min_role NOT IN ('viewer', 'analyst', 'admin')

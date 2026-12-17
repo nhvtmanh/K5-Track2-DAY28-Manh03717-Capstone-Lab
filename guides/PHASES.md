@@ -20,6 +20,8 @@ Tự kiểm (đây là phần hay mất điểm):
 4. Chạy lại bronze 2 lần -> số dòng không đổi.
 5. Tìm kiếm ngữ nghĩa "Ai được phê duyệt hạn mức tín dụng?" trả đúng tài liệu tín dụng.
 
+Chạy `make up` rồi `make verify-cp3` trong Ubuntu WSL. Lệnh kiểm thử chờ DAG chạy theo lịch, tạo một khách thử nghiệm và dọn lại sau khi kiểm. Mở Airflow tại `http://127.0.0.1:28102` để xem `lakehouse_cdc` và `lakehouse_documents`. Tài khoản `admin` dùng mật khẩu `AIRFLOW_UI_PASSWORD` từ tệp môi trường cục bộ của nhóm. Lưu đầu ra vào `evidence/cp3-lakehouse.txt`.
+
 ## CP4 · Gateway, MCP, A2A
 JWT dùng chung, 3 MCP server, `/mcp` trên LiteLLM chuyển tiếp JWT, research-agent.
 Tự kiểm: `tools/list` thấy đủ công cụ; viewer gọi `read_erp` -> 403/từ chối ở **cả** backend và MCP trực tiếp; `create_credit_request` gọi 2 lần cùng key -> 1 dòng; agent card đọc được không cần token, gửi tác vụ cần token.

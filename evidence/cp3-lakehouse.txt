@@ -1,0 +1,18 @@
+python3 scripts/verify-cp3.py
+CP3 live verification started 2026-12-17T14:27:17.169663+00:00
+PASS document DAG published current revision (6.3s)
+PASS Qdrant indexed all Silver documents (0.0s)
+PASS semantic search: expected=DOC-CREDIT-05, rank=1, points=42
+PASS initial Gold publication (42.1s)
+PASS confirmed revenue matches Postgres source, published Gold and serving (C-1001)
+PASS fixture published (60.5s)
+PASS source UPDATE changed facts and Gold version (60.5s)
+  gold_version 1 -> 2; credit_vnd=11000000
+PASS Airflow contract failed and Gold task upstream_failed (58.2s)
+PASS quarantine present; contract attempts=1; Gold stayed at 2
+PASS corrected source published (60.5s)
+PASS delete removed account from published Gold (60.1s)
+PASS Bronze replay twice: version=5 rows=2506
+PASS OpenLineage START/COMPLETE and rowCount; contract FAIL observed
+CP3 verified 2026-12-17T14:33:09.349495+00:00
+PASS final image emits OpenLineage RunEvent with output statistics and pipeline metrics
