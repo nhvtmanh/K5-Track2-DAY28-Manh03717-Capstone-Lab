@@ -61,6 +61,11 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     if [[ "$key" == "LITELLM_MASTER_KEY" ]]; then
         value="sk-${value}"
     fi
+    case "$key" in
+        LANGFUSE_ENCRYPTION_KEY) value="$(openssl rand -hex 32)" ;;
+        LANGFUSE_INIT_PROJECT_PUBLIC_KEY) value="pk-lf-${value}" ;;
+        LANGFUSE_INIT_PROJECT_SECRET_KEY) value="sk-lf-${value}" ;;
+    esac
 
     printf '%s=%s\n' "$key" "$value" >> "$ENV_FILE"
 

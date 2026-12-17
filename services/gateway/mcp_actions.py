@@ -5,6 +5,8 @@ from mcp.server.fastmcp import Context
 from pydantic import Field
 from psycopg.errors import ForeignKeyViolation
 
+from approval import approved
+from auth import verify
 from mcp_common import app_for, guarded, server
 from storage import db_connect
 
@@ -21,10 +23,14 @@ async def create_credit_request(
     reason: Annotated[str, Field(min_length=1, max_length=1000)],
     idempotency_key: Annotated[str, Field(min_length=8, max_length=80)],
 ) -> dict:
-    """Tạo yêu cầu nâng hạn mức có idempotency. Chỉ analyst/admin. Dùng mã khách, số VND và lý do rõ ràng."""
+    """Tạo yêu cầu đã được duyệt. Chỉ analyst/admin với xác nhận nội bộ khớp nội dung yêu cầu."""
     reason = reason.strip()
     if not reason or not idempotency_key.strip():
         return {"error": {"status": 422, "message": "Thiếu lý do hoặc khóa idempotency."}}
+    headers = ctx.request_context.request.headers
+    claims = verify(headers.get("authorization", ""))
+    if not approved(headers.get("x-credit-approval", ""), claims.sub, account_id, requested_vnd, reason, idempotency_key):
+        return {"error": {"status": 403, "message": "Thiếu phê duyệt nội bộ cho yêu cầu này."}}
     request_id = f"R-{uuid5(NAMESPACE_URL, 'vin-day28/credit-request/' + idempotency_key).int}"
     try:
         async with await db_connect() as db:

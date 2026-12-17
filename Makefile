@@ -23,18 +23,22 @@ SEED ?= 28
 SEED_DIR ?= .work/seed
 export SEED_DIR
 CDC_SERVICES := kafka connect
+SANDBOX_IMAGE := python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+CP5_CASES ?=
 
-.PHONY: help env models up up-cp2 up-cp3 up-cp4 test verify verify-cp3 verify-cp4 stop status
+.PHONY: help env models up up-cp2 up-cp3 up-cp4 up-cp5 test test-cp1 verify verify-cp3 verify-cp4 stop status
 
 help:
 > @echo "Capstone Lab - Available commands"
 > @echo ""
 > @echo "make models  Download local embedding model"
-> @echo "make up      Start CP1 through CP4"
+> @echo "make up      Start CP1 through CP5"
 > @echo "make up-cp2  Start source database and CDC"
 > @echo "make up-cp3  Start the lakehouse and Airflow after CP1 and CP2"
 > @echo "make up-cp4  Start the MCP gateway, tool API and research agent"
-> @echo "make test    Run functional smoke tests"
+> @echo "make up-cp5  Start the checkpointed agent and isolated sandbox after CP4"
+> @echo "make test    Run the ten agent acceptance cases"
+> @echo "make test-cp1  Run LiteLLM smoke tests"
 > @echo "make verify  Verify core infrastructure"
 > @echo "make verify-cp3  Check live lakehouse, contract failures and recovery"
 > @echo "make verify-cp4  Check JWT, tool permissions, idempotency and A2A"
@@ -58,7 +62,8 @@ up: env models
 > $(MAKE) up-cp2
 > $(MAKE) up-cp3
 > $(MAKE) up-cp4
-> @echo "PASS: CP1 through CP4 infrastructure ready"
+> $(MAKE) up-cp5
+> @echo "PASS: CP1 through CP5 infrastructure ready"
 
 up-cp2: env
 > $(COMPOSE) config --quiet
@@ -88,7 +93,17 @@ up-cp4: env
 > $(COMPOSE) up -d --wait --wait-timeout 180 agent-api
 > @echo "PASS: CP4 gateway, MCP servers and A2A ready"
 
+up-cp5: env
+> docker image inspect "$(SANDBOX_IMAGE)" >/dev/null 2>&1 || docker pull "$(SANDBOX_IMAGE)"
+> $(COMPOSE) build agent-api sandbox-runner
+> $(COMPOSE) up -d --wait --wait-timeout 240 agent-api sandbox-runner langfuse-web langfuse-worker
+> python3 scripts/verify-cp5.py --ready
+> @echo "PASS: CP5 agent and sandbox ready"
+
 test:
+> python3 scripts/verify-cp5.py $(CP5_CASES)
+
+test-cp1:
 > python3 scripts/verify-litellm-auth.py
 > @if [[ ! -s "$(HOME)/.config/capstone-lab/.cp1-litellm.env" ]]; then python3 scripts/create-cp1-virtual-key.py; fi
 > python3 scripts/verify-litellm-inference.py

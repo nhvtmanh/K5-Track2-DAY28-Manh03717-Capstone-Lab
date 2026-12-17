@@ -5,45 +5,12 @@ import json
 import os
 import subprocess
 import time
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
 from uuid import uuid4
 
-
-def read_env(path):
-    return dict(
-        line.split("=", 1) for line in Path(path).read_text(encoding="utf-8").splitlines()
-        if line and "=" in line and not line.startswith("#")
-    )
-
-
-def request(port, path, payload=None, headers=None, expected=200):
-    data = json.dumps(payload).encode() if payload is not None else None
-    req = Request(
-        f"http://127.0.0.1:{port}{path}", data=data,
-        headers={"Content-Type": "application/json", **(headers or {})},
-    )
-    try:
-        response = urlopen(req, timeout=95)
-    except HTTPError as exc:
-        if exc.code != expected:
-            raise
-        response = exc
-    with response:
-        assert response.status == expected, (path, response.status, expected)
-        raw = response.read().decode()
-        if response.headers.get_content_type() == "text/event-stream":
-            value = [json.loads(line[6:]) for line in raw.splitlines() if line.startswith("data: ")]
-        else:
-            value = json.loads(raw) if raw else None
-        return value, response.headers
-
-
-def bearer(token):
-    return {"Authorization": f"Bearer {token}"}
+from live_client import bearer, read_env, request
 
 
 class MCP:
@@ -193,30 +160,18 @@ class Checkpoint:
         assert results["documents"] and all(doc["min_role"] == "viewer" for doc in results["documents"])
         print(f"PASS Qdrant role filters for search and direct lookup; {restricted['id']} visible to analyst only among checked roles", flush=True)
 
-    def idempotency(self, account):
+    def protected_action(self, account):
         key = f"cp4-check-{uuid4()}"
         args = {
             "account_id": account, "requested_vnd": 12000000,
             "reason": "Xác minh idempotency CP4", "idempotency_key": key,
         }
-        try:
-            self.backend("create_credit_request", args, self.viewer, 403)
-            denied = MCP(28114, bearer(self.viewer)).initialize().tool("create_credit_request", args)
+        for token in (self.viewer, self.analyst):
+            self.backend("create_credit_request", args, token, 403)
+            denied = MCP(28114, bearer(token)).initialize().tool("create_credit_request", args)
             assert denied["error"]["status"] == 403
-            assert self.sql(f"SELECT count(*) FROM erp.credit_requests WHERE idempotency_key='{key}'") == "0"
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                futures = [pool.submit(self.backend, "create_credit_request", args, self.analyst) for _ in range(2)]
-                first, second = [future.result() for future in futures]
-            assert first["request_id"] == second["request_id"]
-            assert {first["created"], second["created"]} == {True, False}
-            assert {first["idempotent_replay"], second["idempotent_replay"]} == {True, False}
-            assert self.sql(
-                f"SELECT count(*), min(status) FROM erp.credit_requests WHERE idempotency_key='{key}'"
-            ) == "1|submitted"
-            self.backend("create_credit_request", {**args, "requested_vnd": 13000000}, self.analyst, 409)
-            print("PASS two concurrent calls, one submitted ERP row, same request ID, changed payload rejected", flush=True)
-        finally:
-            self.sql(f"DELETE FROM erp.credit_requests WHERE idempotency_key='{key}'")
+        assert self.sql(f"SELECT count(*) FROM erp.credit_requests WHERE idempotency_key='{key}'") == "0"
+        print("PASS backend and direct MCP writes require CP5 approval; idempotency is checked by make test", flush=True)
 
     def a2a(self):
         credit_rows = self.sql("SELECT count(*) FROM erp.credit_requests")
@@ -263,6 +218,6 @@ if __name__ == "__main__":
     check = Checkpoint()
     selected = check.access()
     check.visibility()
-    check.idempotency(selected)
+    check.protected_action(selected)
     check.a2a()
     print(f"CP4 verified {datetime.now(timezone.utc).isoformat()}", flush=True)

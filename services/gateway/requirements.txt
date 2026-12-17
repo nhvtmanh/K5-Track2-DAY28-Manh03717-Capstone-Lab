@@ -1,6 +1,11 @@
 a2a-sdk[http-server]==0.3.22
 fastapi==0.128.0
 httpx==0.28.1
+langchain==1.2.10
+langchain-openai==1.1.10
+langgraph==1.0.10
+langgraph-checkpoint-postgres==3.0.5
+langgraph-prebuilt==1.0.8
 mcp==1.23.3
 prometheus-client==0.22.1
 psycopg[binary]==3.2.9

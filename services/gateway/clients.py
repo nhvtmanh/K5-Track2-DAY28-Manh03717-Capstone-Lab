@@ -50,13 +50,15 @@ class MCPGateway:
         self.cache = {}
         self.lock = asyncio.Lock()
 
-    def connect(self, authorization, traceparent=None):
+    def connect(self, authorization, traceparent=None, approval=None):
         headers = {
             "x-litellm-api-key": f"Bearer {os.environ['AGENT_LITELLM_KEY']}",
             **{f"x-mcp-{alias}-authorization": authorization for alias in set(MCP_ALIASES.values())},
         }
         if traceparent:
             headers["traceparent"] = traceparent
+        if approval:
+            headers["x-mcp-mcp_actions-x-credit-approval"] = approval
         return mcp_session(f"{os.environ['LITELLM_URL']}/mcp", headers)
 
     async def discover(self, session, role):
@@ -70,11 +72,13 @@ class MCPGateway:
                 short: listed[f"{alias}-{short}"] for short, alias in MCP_ALIASES.items()
                 if role in TOOL_ROLES[short] and f"{alias}-{short}" in listed
             }
-            self.cache[role] = (time.monotonic() + 300, tools)
+            expected = {tool for tool in MCP_ALIASES if role in TOOL_ROLES[tool]}
+            if tools.keys() == expected:
+                self.cache[role] = (time.monotonic() + 300, tools)
             return tools
 
-    async def call(self, tool, args, authorization, role, traceparent=None):
-        async with self.connect(authorization, traceparent) as session:
+    async def call(self, tool, args, authorization, role, traceparent=None, approval=None):
+        async with self.connect(authorization, traceparent, approval) as session:
             tools = await self.discover(session, role)
             if tool not in tools:
                 return {"error": {"status": 503, "message": "Công cụ chưa có trong MCP gateway."}}
@@ -102,3 +106,17 @@ async def ask_research_agent(question):
         "answer": artifacts["answer"][0]["text"], "sources": artifacts["sources"][0]["data"]["doc_ids"],
         "task_id": task["id"],
     }
+
+
+async def sandbox(path, code=None):
+    async with httpx.AsyncClient(
+        base_url=os.environ["SANDBOX_URL"], timeout=28,
+        headers={"Authorization": f"Bearer {os.environ['SANDBOX_TOKEN']}"},
+    ) as client:
+        if code is None:
+            result = await client.get(path)
+        else:
+            result = await client.post(path, json={"code": code})
+    if result.status_code != 200:
+        return {"error": {"status": result.status_code, "message": "Sandbox không thực thi được."}}
+    return result.json()

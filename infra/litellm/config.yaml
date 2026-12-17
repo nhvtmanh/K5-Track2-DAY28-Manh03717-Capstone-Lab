@@ -40,5 +40,6 @@ mcp_servers:
     server_id: mcp_actions
     url: http://mcp-actions:8000/mcp
     transport: http
+    extra_headers: ["x-credit-approval"]
     static_headers:
       x-mcp-discovery: os.environ/MCP_DISCOVERY_TOKEN
